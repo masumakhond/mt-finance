@@ -567,7 +567,7 @@ export default function CostTrackerDashboard() {
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
-          <p className="text-sm font-semibold text-slate-600">Loading Cost Tracker...</p>
+          <p className="text-sm font-semibold text-slate-600">Loading MT Finance...</p>
         </div>
       </div>
     );
@@ -585,7 +585,7 @@ export default function CostTrackerDashboard() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h1 className="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate">
-                  Cost Tracker
+                  MT Finance
                 </h1>
                 {isCloudEnabled && !usingLocalFallback ? (
                   <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">
@@ -601,7 +601,7 @@ export default function CostTrackerDashboard() {
                 )}
               </div>
               <p className="text-[10px] sm:text-[11px] font-medium text-slate-400 truncate max-w-[140px] xs:max-w-[200px] sm:max-w-none">
-                Masum & Toyeeba • {monthLabel(currentMonthId)}
+                Expenses • {monthLabel(currentMonthId)}
               </p>
             </div>
           </div>

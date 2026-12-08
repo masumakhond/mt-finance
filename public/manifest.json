@@ -1,7 +1,7 @@
 {
-  "name": "Cost Tracker — Family Finance",
-  "short_name": "Cost Tracker",
-  "description": "Modern, customizable dynamic cost and expense tracker for Masum & Toyeeba",
+  "name": "MT Finance — Family Ledger",
+  "short_name": "MT Finance",
+  "description": "Track family expenses, income, loans, and budgets for Masum & Toyeeba",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",

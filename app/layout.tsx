@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Cost Tracker — Family Finance',
-  description: 'Modern, customizable dynamic cost and expense tracker for Masum & Toyeeba with budget tracking and PDF reports',
+  title: 'MT Finance — Family Ledger',
+  description: 'Family finance tracker for Masum & Toyeeba — track expenses, income, loans, budgets, and PDF reports',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Cost Tracker',
+    title: 'MT Finance',
   },
   icons: {
     icon: '/icons/icon-192.png',
@@ -37,7 +37,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Cost Tracker" />
+        <meta name="apple-mobile-web-app-title" content="MT Finance" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-teal-500 selection:text-white pb-[env(safe-area-inset-bottom,0px)]">

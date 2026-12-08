@@ -548,7 +548,7 @@ export default function LoansPage() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h1 className="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate">
-                  Loan Tracker
+                  MT Finance
                 </h1>
                 {isCloudEnabled && !usingLocalFallback ? (
                   <button
@@ -570,7 +570,7 @@ export default function LoansPage() {
                 )}
               </div>
               <p className="text-[10px] sm:text-[11px] font-medium text-slate-400 truncate max-w-[140px] xs:max-w-[200px] sm:max-w-none">
-                Lenders & Borrowers • Masum & Toyeeba
+                Loans & Debts • Masum & Toyeeba
               </p>
             </div>
           </div>

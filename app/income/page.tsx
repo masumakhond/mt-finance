@@ -520,7 +520,7 @@ export default function IncomePage() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h1 className="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate">
-                  Income Tracker
+                  MT Finance
                 </h1>
                 {isCloudEnabled && !usingLocalFallback ? (
                   <button
@@ -542,7 +542,7 @@ export default function IncomePage() {
                 )}
               </div>
               <p className="text-[10px] sm:text-[11px] font-medium text-slate-400 truncate max-w-[120px] sm:max-w-none">
-                Masum & Toyeeba • {monthLabel(currentMonthId)}
+                Income • {monthLabel(currentMonthId)}
               </p>
             </div>
           </div>
@@ -1188,3 +1188,4 @@ alter publication supabase_realtime add table public.income_entries;`;
     </div>
   );
 }
+

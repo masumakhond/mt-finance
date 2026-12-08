@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Cost Tracker — Family Finance',
-    short_name: 'Cost Tracker',
-    description: 'Modern, customizable dynamic cost and expense tracker for Masum & Toyeeba',
+    name: 'MT Finance — Family Ledger',
+    short_name: 'MT Finance',
+    description: 'Track family expenses, income, loans, and budgets for Masum & Toyeeba',
     start_url: '/',
     display: 'standalone',
     background_color: '#f8fafc',

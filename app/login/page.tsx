@@ -52,11 +52,11 @@ export default function LoginPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-teal-200">
                 Family Finance Ledger
               </p>
-              <h1 className="text-2xl font-black tracking-tight">Cost Tracker</h1>
+              <h1 className="text-2xl font-black tracking-tight">MT Finance</h1>
             </div>
           </div>
           <p className="mt-3 text-xs text-slate-300">
-            Track expenses, manage budgets, and analyze spending together.
+            Track expenses, income, loans, and budgets together.
           </p>
         </div>
 
