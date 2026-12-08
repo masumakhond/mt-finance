@@ -195,8 +195,10 @@ export function downloadAnnualCostPdf(
   const doc = new jsPDF();
   doc.setFont('helvetica', 'normal');
 
-  const yearEntries = entries.filter((e) => (e.date || '').startsWith(year));
-  const totalSpent = yearEntries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const yearEntries = entries.filter(
+    (e) => (e.monthId || '').startsWith(year) || (e.date || '').startsWith(year)
+  );
+  const yearSummary = buildSpenderSummary(yearEntries);
 
   // Header Banner
   doc.setFillColor(30, 41, 59);
@@ -204,11 +206,37 @@ export function downloadAnnualCostPdf(
 
   doc.setFontSize(18);
   doc.setTextColor(255, 255, 255);
-  doc.text(`ANNUAL EXPENSE STATEMENT — ${year}`, 14, 15);
+  doc.text(`ANNUAL EXPENSE STATEMENT - ${year}`, 14, 15);
 
   doc.setFontSize(10);
   doc.setTextColor(203, 213, 225);
-  doc.text(`Family Annual Expense Ledger • Total: ${formatPdfMoney(totalSpent)}`, 14, 23);
+  doc.text(`MT Finance Annual Expense Ledger • ${yearEntries.length} entries`, 14, 23);
+
+  // Annual Individual Totals Summary Box
+  doc.setDrawColor(226, 232, 240);
+  doc.setFillColor(248, 250, 252);
+  doc.roundedRect(14, 34, 182, 22, 3, 3, 'FD');
+
+  doc.setTextColor(100, 116, 139);
+  doc.setFontSize(7.5);
+  doc.text('TOTAL SPENT', 18, 41);
+  doc.text('MASUM', 52, 41);
+  doc.text('TOYEEBA', 82, 41);
+  doc.text('SHARED', 112, 41);
+  doc.text('NIDA', 142, 41);
+  doc.text('PARENTS', 168, 41);
+
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(15, 118, 110);
+  doc.text(formatPdfMoney(yearSummary.total), 18, 50);
+
+  doc.setTextColor(30, 41, 59);
+  doc.text(formatPdfMoney(yearSummary.masum), 52, 50);
+  doc.text(formatPdfMoney(yearSummary.toyeeba), 82, 50);
+  doc.text(formatPdfMoney(yearSummary.shared), 112, 50);
+  doc.text(formatPdfMoney(yearSummary.nida), 142, 50);
+  doc.text(formatPdfMoney(yearSummary.parents), 168, 50);
 
   // Month-by-month table
   const monthsData = Array.from({ length: 12 }, (_, i) => {
@@ -229,15 +257,32 @@ export function downloadAnnualCostPdf(
   });
 
   autoTable(doc, {
-    startY: 40,
+    startY: 62,
     head: [['Month', 'Entries', 'Masum', 'Toyeeba', 'Shared', 'Nida', 'Parents', 'Total Spent']],
     body: monthsData,
+    foot: [[
+      `Total (${year})`,
+      yearEntries.length,
+      formatPdfMoney(yearSummary.masum),
+      formatPdfMoney(yearSummary.toyeeba),
+      formatPdfMoney(yearSummary.shared),
+      formatPdfMoney(yearSummary.nida),
+      formatPdfMoney(yearSummary.parents),
+      formatPdfMoney(yearSummary.total),
+    ]],
+    showFoot: 'lastPage',
     theme: 'striped',
     headStyles: {
       fillColor: [15, 118, 110],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       fontSize: 8.5,
+    },
+    footStyles: {
+      fillColor: [15, 118, 110],
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      fontSize: 7.5,
     },
     styles: { fontSize: 7.5, cellPadding: 2, font: 'helvetica' },
     columnStyles: {
@@ -448,19 +493,43 @@ export function downloadAnnualIncomePdf(year: string, entries: IncomeEntry[]) {
   const doc = new jsPDF();
   doc.setFont('helvetica', 'normal');
 
-  const yearEntries = entries.filter((e) => (e.date || '').startsWith(year));
-  const totalEarned = yearEntries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const yearEntries = entries.filter(
+    (e) => (e.monthId || '').startsWith(year) || (e.date || '').startsWith(year)
+  );
+  const yearSummary = buildIncomeSummary(yearEntries);
 
   doc.setFillColor(5, 150, 105);
   doc.rect(0, 0, 210, 30, 'F');
 
   doc.setFontSize(18);
   doc.setTextColor(255, 255, 255);
-  doc.text(`ANNUAL INCOME STATEMENT — ${year}`, 14, 15);
+  doc.text(`ANNUAL INCOME STATEMENT - ${year}`, 14, 15);
 
   doc.setFontSize(10);
   doc.setTextColor(209, 250, 229);
-  doc.text(`Family Annual Income Ledger • Total: ${formatPdfMoney(totalEarned)}`, 14, 23);
+  doc.text(`MT Finance Annual Income Ledger • ${yearEntries.length} entries`, 14, 23);
+
+  // Annual Individual Totals Summary Box
+  doc.setDrawColor(226, 232, 240);
+  doc.setFillColor(248, 250, 252);
+  doc.roundedRect(14, 34, 182, 22, 3, 3, 'FD');
+
+  doc.setTextColor(100, 116, 139);
+  doc.setFontSize(8);
+  doc.text('TOTAL INCOME', 20, 41);
+  doc.text("MASUM'S TOTAL", 68, 41);
+  doc.text("TOYEEBA'S TOTAL", 116, 41);
+  doc.text('SHARED TOTAL', 160, 41);
+
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(5, 150, 105);
+  doc.text(formatPdfMoney(yearSummary.total), 20, 50);
+
+  doc.setTextColor(30, 41, 59);
+  doc.text(formatPdfMoney(yearSummary.masum), 68, 50);
+  doc.text(formatPdfMoney(yearSummary.toyeeba), 116, 50);
+  doc.text(formatPdfMoney(yearSummary.shared), 160, 50);
 
   const monthsData = Array.from({ length: 12 }, (_, i) => {
     const mStr = String(i + 1).padStart(2, '0');
@@ -478,12 +547,30 @@ export function downloadAnnualIncomePdf(year: string, entries: IncomeEntry[]) {
   });
 
   autoTable(doc, {
-    startY: 40,
+    startY: 62,
     head: [['Month', 'Entries', 'Masum', 'Toyeeba', 'Shared', 'Total Income']],
     body: monthsData,
+    foot: [[
+      `Total (${year})`,
+      yearEntries.length,
+      formatPdfMoney(yearSummary.masum),
+      formatPdfMoney(yearSummary.toyeeba),
+      formatPdfMoney(yearSummary.shared),
+      formatPdfMoney(yearSummary.total),
+    ]],
+    showFoot: 'lastPage',
     theme: 'striped',
     headStyles: { fillColor: [5, 150, 105], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
+    footStyles: { fillColor: [5, 150, 105], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
     styles: { fontSize: 8, cellPadding: 2.2, font: 'helvetica' },
+    columnStyles: {
+      0: { cellWidth: 26, fontStyle: 'bold' },
+      1: { cellWidth: 20, halign: 'center' },
+      2: { cellWidth: 34, halign: 'right' },
+      3: { cellWidth: 34, halign: 'right' },
+      4: { cellWidth: 34, halign: 'right' },
+      5: { cellWidth: 34, halign: 'right', fontStyle: 'bold' },
+    },
   });
 
   doc.save(`annual-income-statement-${year}.pdf`);
