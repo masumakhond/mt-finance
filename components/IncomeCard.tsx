@@ -26,8 +26,8 @@ export function IncomeCard({
 
   return (
     <>
-      {/* Compact Income Card */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-3 shadow-xs transition hover:border-emerald-300">
+      {/* Compact Income Card (iPhone Frosted Glass) */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl ios-glass-row px-3.5 py-3 transition hover:brightness-[1.02]">
         {/* Left: Category Color Dot + Title */}
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <span
@@ -84,8 +84,8 @@ export function IncomeCard({
 
       {/* Full Card Details Modal */}
       {showDetails && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto pb-[env(safe-area-inset-bottom,20px)] sm:pb-6">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/35 p-0 sm:p-4 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="w-full max-w-sm rounded-t-3xl sm:rounded-3xl ios-glass-sheet p-5 sm:p-6 max-h-[92vh] overflow-y-auto pb-[env(safe-area-inset-bottom,20px)] sm:pb-6">
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 sm:hidden" />
 
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">

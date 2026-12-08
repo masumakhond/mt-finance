@@ -527,19 +527,19 @@ export default function LoansPage() {
 
   if (!isLoaded) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3">
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="flex flex-col items-center gap-3 rounded-3xl ios-glass-card px-8 py-6">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
-          <p className="text-sm font-semibold text-slate-600">Loading Loan Tracker...</p>
+          <p className="text-sm font-semibold text-slate-700">Loading Loan Tracker...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-28 sm:pb-16">
-      {/* Top Mobile-Friendly Navbar with Route Switcher */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <div className="min-h-screen text-slate-900 pb-32 sm:pb-16">
+      {/* Top Mobile-Friendly iOS Glass Navbar */}
+      <header className="sticky top-0 z-30 ios-glass-header">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-2.5 sm:px-6 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-500 text-white shadow-md shadow-teal-500/20">
@@ -578,7 +578,7 @@ export default function LoansPage() {
           {/* Navigation Route Switcher & User Profile */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* Desktop / Tablet & Mobile Balanced Mode Switcher */}
-            <div className="flex items-center rounded-2xl bg-slate-100 p-1 border border-slate-200/60 shadow-xs">
+            <div className="flex items-center rounded-2xl bg-slate-900/[0.06] p-1 border border-white/70 backdrop-blur-md shadow-xs">
               <Link
                 href="/"
                 className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 active:scale-95 transition min-h-[38px] sm:min-h-[40px]"
@@ -596,7 +596,7 @@ export default function LoansPage() {
                 <span className="hidden min-[520px]:inline">Income</span>
               </Link>
               <span
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-teal-800 shadow-xs ring-1 ring-slate-900/5 transition min-h-[38px] sm:min-h-[40px]"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-white/90 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-teal-800 shadow-xs ring-1 ring-white transition min-h-[38px] sm:min-h-[40px]"
                 title="Loans Tracker"
               >
                 <HandCoins size={17} className="shrink-0 text-teal-700" strokeWidth={2.4} />
@@ -714,7 +714,7 @@ alter publication supabase_realtime add table public.loan_entries;`;
         {/* KPI Summary Cards Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {/* Card 1: Total Lent (To Receive from Borrowers / পাওনা) */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 To Receive (Lent)
@@ -732,7 +732,7 @@ alter publication supabase_realtime add table public.loan_entries;`;
           </div>
 
           {/* Card 2: Total Borrowed (To Pay to Lenders / দেনা) */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 To Pay (Borrowed)
@@ -750,7 +750,7 @@ alter publication supabase_realtime add table public.loan_entries;`;
           </div>
 
           {/* Card 3: Net Asset / Debt Position */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 Net Position
@@ -772,7 +772,7 @@ alter publication supabase_realtime add table public.loan_entries;`;
           </div>
 
           {/* Card 4: Active vs Settled Loans Count */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 Loan Records
@@ -791,7 +791,7 @@ alter publication supabase_realtime add table public.loan_entries;`;
         </div>
 
         {/* Filter Bar & Action Buttons */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-3 sm:p-4 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl sm:rounded-3xl ios-glass-card p-3 sm:p-4">
           {/* Segmented Filter Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
             <button
@@ -875,13 +875,13 @@ alter publication supabase_realtime add table public.loan_entries;`;
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by Lender / Borrower name or note..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-slate-800 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100 transition shadow-xs"
+            className="w-full rounded-2xl ios-glass-row py-2.5 pl-10 pr-4 text-xs font-medium text-slate-800 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100 transition"
           />
         </div>
 
         {/* Loan Cards List View */}
         {displayedLoans.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-8 text-center">
+          <div className="rounded-3xl ios-glass-card p-8 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 mb-3">
               <HandCoins size={24} />
             </div>
@@ -928,25 +928,25 @@ alter publication supabase_realtime add table public.loan_entries;`;
         )}
       </main>
 
-      {/* Floating Action Button (+) for 1-thumb Add on Mobile */}
+      {/* Floating Liquid-Glass Action Button (+) for 1-thumb Add on Mobile */}
       <button
         type="button"
         onClick={() => {
           setEditingLoan(null);
           setIsAddEditModalOpen(true);
         }}
-        className="sm:hidden fixed bottom-18 right-4 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-teal-600 text-white shadow-xl shadow-teal-600/40 active:scale-90 transition"
+        className="sm:hidden fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-teal-500/90 to-emerald-600/90 text-white backdrop-blur-xl ring-1 ring-white/60 shadow-[0_12px_28px_-6px_rgba(13,148,136,0.55),inset_0_1px_1px_rgba(255,255,255,0.65)] active:scale-90 transition"
         title="Record Loan"
       >
-        <Plus size={24} />
+        <Plus size={26} />
       </button>
 
-      {/* Mobile Bottom Navigation Bar */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/90 bg-white/95 px-2 pb-[env(safe-area-inset-bottom,10px)] pt-2 backdrop-blur-lg shadow-lg">
+      {/* Mobile Floating iPhone Glass Dock */}
+      <nav className="sm:hidden fixed bottom-3 left-3 right-3 z-40 rounded-[28px] ios-glass-dock px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-around">
           <Link
             href="/"
-            className="flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 text-slate-500 hover:text-slate-700 active:scale-90 transition"
+            className="flex min-w-[56px] flex-col items-center justify-center rounded-2xl px-2 py-1.5 text-slate-600 hover:text-slate-900 active:scale-90 transition"
           >
             <Receipt size={20} />
             <span className="mt-1 text-[10px] tracking-tight">Expenses</span>
@@ -954,16 +954,15 @@ alter publication supabase_realtime add table public.loan_entries;`;
 
           <Link
             href="/income"
-            className="flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 text-slate-500 hover:text-emerald-700 active:scale-90 transition"
+            className="flex min-w-[56px] flex-col items-center justify-center rounded-2xl px-2 py-1.5 text-slate-600 hover:text-emerald-700 active:scale-90 transition"
           >
             <TrendingUp size={20} />
             <span className="mt-1 text-[10px] tracking-tight">Income</span>
           </Link>
 
-          <div className="flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 text-teal-700 font-bold relative active:scale-90 transition">
-            <HandCoins size={20} strokeWidth={2.5} className="scale-110" />
+          <div className="flex min-w-[56px] flex-col items-center justify-center rounded-2xl px-2 py-1.5 bg-white/80 text-teal-700 font-bold shadow-xs ring-1 ring-white active:scale-90 transition">
+            <HandCoins size={20} strokeWidth={2.5} className="scale-105" />
             <span className="mt-1 text-[10px] tracking-tight">Loans</span>
-            <span className="absolute -bottom-1 h-1 w-5 rounded-full bg-teal-600" />
           </div>
         </div>
       </nav>

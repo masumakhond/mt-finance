@@ -564,19 +564,19 @@ export default function CostTrackerDashboard() {
 
   if (!isLoaded) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3">
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="flex flex-col items-center gap-3 rounded-3xl ios-glass-card px-8 py-6">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-teal-600 border-t-transparent" />
-          <p className="text-sm font-semibold text-slate-600">Loading MT Finance...</p>
+          <p className="text-sm font-semibold text-slate-700">Loading MT Finance...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-28 sm:pb-16">
-      {/* Top Mobile-Friendly Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <div className="min-h-screen text-slate-900 pb-32 sm:pb-16">
+      {/* Top Mobile-Friendly iOS Glass Navbar */}
+      <header className="sticky top-0 z-30 ios-glass-header">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-2.5 sm:px-6 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-tr from-teal-600 to-cyan-500 text-white shadow-md shadow-teal-500/20">
@@ -609,9 +609,9 @@ export default function CostTrackerDashboard() {
           {/* User Profile & Quick Actions */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* Mode Switcher: Expenses | Income | Loans */}
-            <div className="flex items-center rounded-2xl bg-slate-100 p-1 border border-slate-200/60 shadow-xs">
+            <div className="flex items-center rounded-2xl bg-slate-900/[0.06] p-1 border border-white/70 backdrop-blur-md shadow-xs">
               <span
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-teal-800 shadow-xs ring-1 ring-slate-900/5 transition min-h-[38px] sm:min-h-[40px]"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-white/90 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-teal-800 shadow-xs ring-1 ring-white transition min-h-[38px] sm:min-h-[40px]"
                 title="Expenses Ledger"
               >
                 <Receipt size={17} className="shrink-0 text-teal-700" strokeWidth={2.4} />
@@ -667,7 +667,7 @@ export default function CostTrackerDashboard() {
       {/* Main Container */}
       <main className="mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
         {/* Month Selector Bar & Desktop Action Buttons */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-3 sm:p-4 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl sm:rounded-3xl ios-glass-card p-3 sm:p-4">
           {/* Month & Year Navigation */}
           <div className="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
             <button
@@ -769,7 +769,7 @@ export default function CostTrackerDashboard() {
         {/* Metric Cards Grid for Mobile & Desktop */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4">
           {/* Card 1: Total Spent */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 Total Expenses
@@ -787,7 +787,7 @@ export default function CostTrackerDashboard() {
           </div>
 
           {/* Card 2: Shared Household */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Shared" size={20} />
@@ -804,7 +804,7 @@ export default function CostTrackerDashboard() {
           </div>
 
           {/* Card 3: Masum's Share */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Masum" size={20} />
@@ -821,7 +821,7 @@ export default function CostTrackerDashboard() {
           </div>
 
           {/* Card 4: Toyeeba's Share */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Toyeeba" size={20} />
@@ -838,7 +838,7 @@ export default function CostTrackerDashboard() {
           </div>
 
           {/* Card 5: Nida's Share */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Nida" size={20} />
@@ -855,7 +855,7 @@ export default function CostTrackerDashboard() {
           </div>
 
           {/* Card 6: Parents' Share */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-5 shadow-xs">
+          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Parents" size={20} />
@@ -902,7 +902,7 @@ export default function CostTrackerDashboard() {
           )}
 
           {mobileTab === 'categories' && (
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 text-center space-y-3">
+            <div className="rounded-2xl ios-glass-card p-5 text-center space-y-3">
               <div className="h-12 w-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto">
                 <SlidersHorizontal size={24} />
               </div>
@@ -921,7 +921,7 @@ export default function CostTrackerDashboard() {
           )}
 
           {mobileTab === 'pdf' && (
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 space-y-4">
+            <div className="rounded-2xl ios-glass-card p-5 space-y-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900">Download Statements</h3>
                 <p className="text-xs text-slate-500">
@@ -982,7 +982,7 @@ export default function CostTrackerDashboard() {
         {(mobileTab === 'expenses' || typeof window === 'undefined') && (
           <div className="space-y-3">
             {/* Search, Filter Pills & View Mode Toggle */}
-            <div className="rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-3 sm:p-4 shadow-xs space-y-3">
+            <div className="rounded-2xl sm:rounded-3xl ios-glass-card p-3 sm:p-4 space-y-3">
               {/* Top Search & Toggle Row */}
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
@@ -1090,7 +1090,7 @@ export default function CostTrackerDashboard() {
 
             {/* Expenses Display: Cards or Table */}
             {displayedEntries.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-12 text-center">
+              <div className="flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl ios-glass-card p-12 text-center">
                 <div className="h-12 w-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-3">
                   <Receipt size={24} />
                 </div>
@@ -1153,7 +1153,7 @@ export default function CostTrackerDashboard() {
               </div>
             ) : (
               /* Desktop Table View */
-              <div className="rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
+              <div className="rounded-2xl sm:rounded-3xl ios-glass-card overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-50/80 text-slate-500 font-bold border-b border-slate-100">
@@ -1252,14 +1252,14 @@ export default function CostTrackerDashboard() {
         )}
       </main>
 
-      {/* Floating Action Button (+) for instant 1-thumb add on mobile */}
+      {/* Floating Liquid-Glass Action Button (+) for instant 1-thumb add on mobile */}
       <button
         type="button"
         onClick={() => {
           setEditingExpense(null);
           setIsExpenseModalOpen(true);
         }}
-        className="sm:hidden fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-teal-600 text-white shadow-xl shadow-teal-600/40 transition active:scale-90"
+        className="sm:hidden fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-teal-500/90 to-cyan-600/90 text-white backdrop-blur-xl ring-1 ring-white/60 shadow-[0_12px_28px_-6px_rgba(13,148,136,0.55),inset_0_1px_1px_rgba(255,255,255,0.65)] transition active:scale-90"
         title="Add Expense"
       >
         <Plus size={28} />

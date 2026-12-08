@@ -13,7 +13,7 @@ interface CategoryBreakdownChartProps {
 export function CategoryBreakdownChart({ categories }: CategoryBreakdownChartProps) {
   if (categories.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-8 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl ios-glass-card p-8 text-center">
         <PieIcon size={36} className="text-slate-300" />
         <p className="mt-2 text-xs font-semibold text-slate-500">No expenses recorded for this month yet.</p>
       </div>
@@ -27,7 +27,7 @@ export function CategoryBreakdownChart({ categories }: CategoryBreakdownChartPro
   }));
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs">
+    <div className="rounded-2xl sm:rounded-3xl ios-glass-card p-4 sm:p-5">
       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
         Expense Breakdown by Category
       </h3>

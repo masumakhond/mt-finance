@@ -35,7 +35,7 @@ export function BudgetCard({ totalSpent, budgetLimit, onUpdateBudget }: BudgetCa
   };
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs transition hover:shadow-sm">
+    <div className="rounded-2xl sm:rounded-3xl ios-glass-card p-4 sm:p-5 transition">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2.5">
           <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">

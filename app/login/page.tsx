@@ -40,8 +40,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-teal-50 px-4 py-8">
-      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-2xl shadow-slate-300/40 backdrop-blur-md">
+    <div className="flex min-h-screen items-center justify-center px-4 py-8">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl ios-glass-sheet">
         {/* Header Banner */}
         <div className="bg-gradient-to-br from-slate-800 via-slate-700 to-teal-800 px-7 py-9 text-white">
           <div className="flex items-center gap-3.5">

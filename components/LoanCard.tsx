@@ -39,7 +39,7 @@ export function LoanCard({
   const isSettled = isLoanSettled(loan);
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-xs transition hover:border-slate-300">
+    <div className="rounded-2xl ios-glass-row p-3.5 sm:p-4 transition hover:brightness-[1.02]">
       {/* Top Row: Type Pill, Person Name, and Due / Principal */}
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
