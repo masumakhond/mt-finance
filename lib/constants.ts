@@ -65,3 +65,13 @@ export const PREFILLED_EXPENSES: Omit<ExpenseEntry, 'id'>[] = [
   { monthId: '2026-10', date: '2026-10-14', title: 'Home Repairs & Plumber', amount: 1500, category: 'other', spentBy: 'Masum', paymentMethod: 'Cash', note: 'Kitchen sink repair' },
   { monthId: '2026-10', date: '2026-10-22', title: 'Baby Toys & Essentials', amount: 2600, category: 'education', spentBy: 'Toyeeba', paymentMethod: 'bKash', note: 'Educational blocks' },
 ];
+
+export const DEFAULT_INCOME_CATEGORIES: ExpenseCategory[] = [
+  { id: 'salary', label: 'বেতন (Salary)', englishLabel: 'Salary', color: '#10b981', icon: 'Briefcase' },
+  { id: 'business', label: 'ব্যবসা (Business)', englishLabel: 'Business', color: '#06b6d4', icon: 'Store' },
+  { id: 'freelance', label: 'ফ্রিল্যান্স / টিউশন (Freelance)', englishLabel: 'Freelance & Tuition', color: '#6366f1', icon: 'Laptop' },
+  { id: 'bonus', label: 'বোনাস ও ইনসেনটিভ (Bonus)', englishLabel: 'Bonus & Incentive', color: '#f59e0b', icon: 'Award' },
+  { id: 'investment', label: 'মুনাফা ও ভাড়া (Profit/Rent)', englishLabel: 'Profit & Rent', color: '#14b8a6', icon: 'TrendingUp' },
+  { id: 'gift', label: 'উপহার ও বোনাস (Gift)', englishLabel: 'Gift & Allowance', color: '#ec4899', icon: 'Gift' },
+  { id: 'other-income', label: 'বিবিধ আয় (Other Income)', englishLabel: 'Other Income', color: '#64748b', icon: 'Wallet' },
+];

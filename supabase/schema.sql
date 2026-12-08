@@ -89,4 +89,31 @@ create policy "Allow all operations on loan_entries"
 -- 6. Enable Realtime broadcast replication for instant mobile <-> laptop sync
 alter publication supabase_realtime add table public.loan_entries;
 
+-- 7. Create table for Income Entries
+create table if not exists public.income_entries (
+  id text primary key,
+  month_id text not null,
+  date text not null,
+  title text not null,
+  amount numeric(12, 2) not null default 0,
+  category text not null default 'salary',
+  earned_by text not null default 'Masum',
+  payment_method text not null default 'Bank Transfer',
+  note text default '',
+  created_at timestamptz default now() not null
+);
+
+create index if not exists idx_income_month on public.income_entries(month_id, date desc);
+create index if not exists idx_income_category on public.income_entries(category);
+create index if not exists idx_income_earned_by on public.income_entries(earned_by);
+
+alter table public.income_entries enable row level security;
+
+create policy "Allow all operations on income_entries"
+  on public.income_entries for all
+  using (true)
+  with check (true);
+
+alter publication supabase_realtime add table public.income_entries;
+
 

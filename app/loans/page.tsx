@@ -17,6 +17,7 @@ import {
   Copy,
   Check,
   RefreshCw,
+  TrendingUp,
 } from 'lucide-react';
 import { LoanEntry, LoanPayment, LoanType, LoanStatus } from '@/lib/types';
 import { formatAmount, buildLoanSummary, getLoanRemaining, isLoanSettled } from '@/lib/utils';
@@ -580,18 +581,26 @@ export default function LoansPage() {
             <div className="flex items-center rounded-2xl bg-slate-100 p-1 border border-slate-200/60 shadow-xs">
               <Link
                 href="/"
-                className="flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 active:scale-95 transition min-h-[38px] sm:min-h-[40px]"
+                className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 active:scale-95 transition min-h-[38px] sm:min-h-[40px]"
                 title="Expenses Ledger"
               >
-                <Receipt size={18} className="shrink-0 text-slate-500" strokeWidth={2} />
-                <span className="hidden min-[420px]:inline">Expenses</span>
+                <Receipt size={17} className="shrink-0 text-slate-500" strokeWidth={2} />
+                <span className="hidden min-[520px]:inline">Expenses</span>
+              </Link>
+              <Link
+                href="/income"
+                className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 active:scale-95 transition min-h-[38px] sm:min-h-[40px]"
+                title="Income Tracker"
+              >
+                <TrendingUp size={17} className="shrink-0 text-slate-500" strokeWidth={2} />
+                <span className="hidden min-[520px]:inline">Income</span>
               </Link>
               <span
-                className="flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-white px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-teal-800 shadow-xs ring-1 ring-slate-900/5 transition min-h-[38px] sm:min-h-[40px]"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-teal-800 shadow-xs ring-1 ring-slate-900/5 transition min-h-[38px] sm:min-h-[40px]"
                 title="Loans Tracker"
               >
-                <HandCoins size={18} className="shrink-0 text-teal-700" strokeWidth={2.4} />
-                <span className="hidden min-[420px]:inline">Loans</span>
+                <HandCoins size={17} className="shrink-0 text-teal-700" strokeWidth={2.4} />
+                <span className="hidden min-[520px]:inline">Loans</span>
               </span>
             </div>
 
@@ -941,6 +950,14 @@ alter publication supabase_realtime add table public.loan_entries;`;
           >
             <Receipt size={20} />
             <span className="mt-1 text-[10px] tracking-tight">Expenses</span>
+          </Link>
+
+          <Link
+            href="/income"
+            className="flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 text-slate-500 hover:text-emerald-700 active:scale-90 transition"
+          >
+            <TrendingUp size={20} />
+            <span className="mt-1 text-[10px] tracking-tight">Income</span>
           </Link>
 
           <div className="flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 text-teal-700 font-bold relative active:scale-90 transition">

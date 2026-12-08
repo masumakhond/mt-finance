@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Receipt, HandCoins, PieChart, Target, Download } from 'lucide-react';
+import { Receipt, HandCoins, PieChart, Target, Download, TrendingUp } from 'lucide-react';
 
 export type MobileTab = 'expenses' | 'analytics' | 'budget' | 'categories' | 'pdf';
 
@@ -23,7 +23,7 @@ export function MobileBottomNav({
         {/* Expenses Tab */}
         <button
           onClick={() => onChangeTab('expenses')}
-          className={`relative flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 ${
+          className={`relative flex min-w-[46px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 ${
             activeTab === 'expenses'
               ? 'text-teal-700 font-bold'
               : 'text-slate-500 font-medium hover:text-slate-700'
@@ -47,10 +47,21 @@ export function MobileBottomNav({
           )}
         </button>
 
+        {/* Income Sub-page Link */}
+        <Link
+          href="/income"
+          className="relative flex min-w-[46px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 text-slate-500 font-medium hover:text-emerald-700"
+        >
+          <div className="relative">
+            <TrendingUp size={20} strokeWidth={1.8} />
+          </div>
+          <span className="mt-1 text-[10px] tracking-tight leading-none">Income</span>
+        </Link>
+
         {/* Loans Sub-page Link */}
         <Link
           href="/loans"
-          className="relative flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 text-slate-500 font-medium hover:text-teal-700"
+          className="relative flex min-w-[46px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 text-slate-500 font-medium hover:text-teal-700"
         >
           <div className="relative">
             <HandCoins size={20} strokeWidth={1.8} />
@@ -61,7 +72,7 @@ export function MobileBottomNav({
         {/* Analytics Tab */}
         <button
           onClick={() => onChangeTab('analytics')}
-          className={`relative flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 ${
+          className={`relative flex min-w-[46px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 ${
             activeTab === 'analytics'
               ? 'text-teal-700 font-bold'
               : 'text-slate-500 font-medium hover:text-slate-700'
@@ -83,7 +94,7 @@ export function MobileBottomNav({
         {/* Budget Tab */}
         <button
           onClick={() => onChangeTab('budget')}
-          className={`relative flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 ${
+          className={`relative flex min-w-[46px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 ${
             activeTab === 'budget'
               ? 'text-teal-700 font-bold'
               : 'text-slate-500 font-medium hover:text-slate-700'
@@ -105,7 +116,7 @@ export function MobileBottomNav({
         {/* Statements Tab */}
         <button
           onClick={() => onChangeTab('pdf')}
-          className={`relative flex min-w-[56px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 ${
+          className={`relative flex min-w-[46px] flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-90 ${
             activeTab === 'pdf'
               ? 'text-teal-700 font-bold'
               : 'text-slate-500 font-medium hover:text-slate-700'

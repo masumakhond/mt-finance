@@ -85,3 +85,25 @@ export interface LoanSummary {
   activeCount: number;
   settledCount: number;
 }
+
+export type IncomeEarnerType = 'Masum' | 'Toyeeba' | 'Shared';
+
+export interface IncomeEntry {
+  id: string;
+  monthId: string; // YYYY-MM
+  date: string;    // YYYY-MM-DD
+  title: string;
+  amount: number;
+  category: string;
+  earnedBy: IncomeEarnerType;
+  paymentMethod: PaymentMethodType;
+  note: string;
+  createdAt?: string;
+}
+
+export interface IncomeSummary {
+  masum: number;
+  toyeeba: number;
+  shared: number;
+  total: number;
+}

@@ -1,8 +1,8 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { ExpenseEntry, ExpenseCategory, SpenderSummary, LoanEntry } from './types';
-import { monthLabel, buildSpenderSummary, buildCategorySummary, getLoanRemaining } from './utils';
-import { DEFAULT_CATEGORIES } from './constants';
+import { ExpenseEntry, ExpenseCategory, SpenderSummary, LoanEntry, IncomeEntry } from './types';
+import { monthLabel, buildSpenderSummary, buildCategorySummary, buildIncomeSummary, getLoanRemaining } from './utils';
+import { DEFAULT_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from './constants';
 
 // Format currency safely for jsPDF without Unicode glyph corruption
 export function formatPdfMoney(value: number | string): string {
@@ -350,4 +350,141 @@ export function downloadLoanStatementPdf(loans: LoanEntry[]) {
   });
 
   doc.save(`loan-statement-${todayStr}.pdf`);
+}
+
+export function downloadMonthlyIncomePdf(
+  monthId: string,
+  entries: IncomeEntry[],
+  categories: ExpenseCategory[] = DEFAULT_INCOME_CATEGORIES
+) {
+  const doc = new jsPDF();
+  doc.setFont('helvetica', 'normal');
+
+  const summary = buildIncomeSummary(entries);
+  const catSummary = buildCategorySummary(entries, categories);
+
+  // Header Banner
+  doc.setFillColor(5, 150, 105); // Emerald 600
+  doc.rect(0, 0, 210, 30, 'F');
+
+  doc.setFontSize(18);
+  doc.setTextColor(255, 255, 255);
+  doc.text('MONTHLY INCOME STATEMENT', 14, 15);
+
+  doc.setFontSize(10);
+  doc.setTextColor(209, 250, 229);
+  doc.text(`Personal & Family Finance Ledger • ${monthLabel(monthId)}`, 14, 23);
+
+  // Summary Metrics Strip
+  doc.setDrawColor(226, 232, 240);
+  doc.setFillColor(248, 250, 252);
+  doc.roundedRect(14, 35, 182, 22, 3, 3, 'FD');
+
+  doc.setTextColor(100, 116, 139);
+  doc.setFontSize(8);
+  doc.text('TOTAL INCOME', 20, 42);
+  doc.text("MASUM'S INCOME", 68, 42);
+  doc.text("TOYEEBA'S INCOME", 116, 42);
+  doc.text('SHARED INCOME', 160, 42);
+
+  doc.setFontSize(13);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(5, 150, 105);
+  doc.text(formatPdfMoney(summary.total), 20, 51);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(30, 41, 59);
+  doc.text(formatPdfMoney(summary.masum), 68, 51);
+  doc.text(formatPdfMoney(summary.toyeeba), 116, 51);
+  doc.text(formatPdfMoney(summary.shared), 160, 51);
+
+  const catRows = catSummary.map((c) => [
+    c.category.englishLabel || cleanTextForPdf(c.category.label),
+    `${c.count} items`,
+    `${c.percentage}%`,
+    formatPdfMoney(c.amount),
+  ]);
+
+  autoTable(doc, {
+    startY: 63,
+    head: [['Category', 'Count', 'Share', 'Amount']],
+    body: catRows.length > 0 ? catRows : [['-', '0 items', '0%', formatPdfMoney(0)]],
+    theme: 'striped',
+    headStyles: { fillColor: [5, 150, 105], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
+    styles: { fontSize: 8.5, cellPadding: 2.5, font: 'helvetica' },
+  });
+
+  const sortedEntries = [...entries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const catMap = new Map(
+    categories.map((c) => [c.id, c.englishLabel || cleanTextForPdf(c.label)])
+  );
+
+  const itemRows = sortedEntries.map((e, idx) => [
+    idx + 1,
+    e.date,
+    cleanTextForPdf(e.title) || 'Income',
+    catMap.get(e.category) || cleanTextForPdf(e.category),
+    e.earnedBy,
+    e.paymentMethod,
+    formatPdfMoney(e.amount),
+    cleanTextForPdf(e.note) || '-',
+  ]);
+
+  const nextY = (doc as any).lastAutoTable?.finalY ? (doc as any).lastAutoTable.finalY + 8 : 120;
+
+  autoTable(doc, {
+    startY: nextY,
+    head: [['#', 'Date', 'Income Source', 'Category', 'Earned By', 'Method', 'Amount', 'Note']],
+    body: itemRows,
+    theme: 'grid',
+    headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+    styles: { fontSize: 8, cellPadding: 2.2, font: 'helvetica' },
+  });
+
+  doc.save(`income-report-${monthId}.pdf`);
+}
+
+export function downloadAnnualIncomePdf(year: string, entries: IncomeEntry[]) {
+  const doc = new jsPDF();
+  doc.setFont('helvetica', 'normal');
+
+  const yearEntries = entries.filter((e) => (e.date || '').startsWith(year));
+  const totalEarned = yearEntries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+  doc.setFillColor(5, 150, 105);
+  doc.rect(0, 0, 210, 30, 'F');
+
+  doc.setFontSize(18);
+  doc.setTextColor(255, 255, 255);
+  doc.text(`ANNUAL INCOME STATEMENT — ${year}`, 14, 15);
+
+  doc.setFontSize(10);
+  doc.setTextColor(209, 250, 229);
+  doc.text(`Family Annual Income Ledger • Total: ${formatPdfMoney(totalEarned)}`, 14, 23);
+
+  const monthsData = Array.from({ length: 12 }, (_, i) => {
+    const mStr = String(i + 1).padStart(2, '0');
+    const mId = `${year}-${mStr}`;
+    const mEntries = yearEntries.filter((e) => e.monthId === mId || (e.date || '').startsWith(mId));
+    const mSummary = buildIncomeSummary(mEntries);
+    return [
+      mId,
+      mEntries.length,
+      formatPdfMoney(mSummary.masum),
+      formatPdfMoney(mSummary.toyeeba),
+      formatPdfMoney(mSummary.shared),
+      formatPdfMoney(mSummary.total),
+    ];
+  });
+
+  autoTable(doc, {
+    startY: 40,
+    head: [['Month', 'Entries', 'Masum', 'Toyeeba', 'Shared', 'Total Income']],
+    body: monthsData,
+    theme: 'striped',
+    headStyles: { fillColor: [5, 150, 105], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
+    styles: { fontSize: 8, cellPadding: 2.2, font: 'helvetica' },
+  });
+
+  doc.save(`annual-income-statement-${year}.pdf`);
 }

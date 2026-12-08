@@ -1,4 +1,4 @@
-import { ExpenseCategory, ExpenseEntry, SpenderSummary, CategorySummary, LoanEntry, LoanSummary } from './types';
+import { ExpenseCategory, ExpenseEntry, SpenderSummary, CategorySummary, LoanEntry, LoanSummary, IncomeEntry, IncomeSummary } from './types';
 import { MONTHS, DEFAULT_CATEGORIES } from './constants';
 
 export function formatAmount(amount: number | string): string {
@@ -73,8 +73,28 @@ export function buildSpenderSummary(entries: ExpenseEntry[]): SpenderSummary {
   };
 }
 
+export function buildIncomeSummary(entries: IncomeEntry[]): IncomeSummary {
+  let masum = 0;
+  let toyeeba = 0;
+  let shared = 0;
+
+  entries.forEach((e) => {
+    const amt = Number(e.amount) || 0;
+    if (e.earnedBy === 'Masum') masum += amt;
+    else if (e.earnedBy === 'Toyeeba') toyeeba += amt;
+    else shared += amt;
+  });
+
+  return {
+    masum,
+    toyeeba,
+    shared,
+    total: masum + toyeeba + shared,
+  };
+}
+
 export function buildCategorySummary(
-  entries: ExpenseEntry[],
+  entries: Array<{ amount: number; category: string }>,
   categories: ExpenseCategory[] = DEFAULT_CATEGORIES
 ): CategorySummary[] {
   const total = entries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
@@ -161,9 +181,9 @@ export function buildLoanSummary(loans: LoanEntry[]): LoanSummary {
 }
 
 /**
- * Counts how many times each category ID appears in the given expense entries.
+ * Counts how many times each category ID appears in the given entries.
  */
-export function countCategoriesByUsage(entries: ExpenseEntry[]): Map<string, number> {
+export function countCategoriesByUsage(entries: Array<{ category: string }>): Map<string, number> {
   const counts = new Map<string, number>();
   for (const entry of entries) {
     if (!entry.category) continue;
@@ -202,7 +222,9 @@ export interface ExpenseTitleSuggestion {
  * Aggregates unique previously added expense titles ordered by most-used first,
  * breaking ties by most recent date, along with their primary category.
  */
-export function buildExpenseTitleSuggestions(entries: ExpenseEntry[]): ExpenseTitleSuggestion[] {
+export function buildExpenseTitleSuggestions(
+  entries: Array<{ title: string; date: string; category: string }>
+): ExpenseTitleSuggestion[] {
   const map = new Map<
     string,
     {
@@ -268,5 +290,38 @@ export function buildExpenseTitleSuggestions(entries: ExpenseEntry[]): ExpenseTi
       if (b.count !== a.count) return b.count - a.count;
       return b.lastDate.localeCompare(a.lastDate);
     });
+}
+
+/**
+ * Formats YYYY-MM-DD into a human-friendly date group label (Today, Yesterday, or DD MMM YYYY • Weekday).
+ */
+export function formatDateLabel(dateStr: string): string {
+  try {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    if (!y || !m || !d) return dateStr;
+
+    const dateObj = new Date(y, m - 1, d);
+    const today = new Date();
+    const isToday =
+      today.getFullYear() === y &&
+      today.getMonth() === m - 1 &&
+      today.getDate() === d;
+
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const isYesterday =
+      yesterday.getFullYear() === y &&
+      yesterday.getMonth() === m - 1 &&
+      yesterday.getDate() === d;
+
+    const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+    const monthName = dateObj.toLocaleDateString('en-US', { month: 'short' });
+
+    if (isToday) return `Today • ${d} ${monthName}`;
+    if (isYesterday) return `Yesterday • ${d} ${monthName}`;
+    return `${d} ${monthName} ${y} • ${dayName}`;
+  } catch {
+    return dateStr;
+  }
 }
 
