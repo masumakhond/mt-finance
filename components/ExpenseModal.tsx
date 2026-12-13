@@ -1,9 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { X, Check, Plus, Sparkles, History } from 'lucide-react';
+import { X, Check, Plus, Sparkles, History, Wand2 } from 'lucide-react';
 import { ExpenseEntry, ExpenseCategory, SpenderType, PaymentMethodType } from '@/lib/types';
 import { ExpenseTitleSuggestion } from '@/lib/utils';
+import {
+  parseSmartExpenseInput,
+  suggestCategoryForTitle,
+  SmartCategorySuggestion,
+} from '@/lib/smartExpense';
 import { PAYMENT_METHODS } from '@/lib/constants';
 import { SpenderIcon } from '@/components/SpenderIcon';
 
@@ -55,6 +60,12 @@ export function ExpenseModal({
   const [showTitleSuggestions, setShowTitleSuggestions] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
   const amountInputRef = useRef<HTMLInputElement>(null);
+  const quickInputRef = useRef<HTMLInputElement>(null);
+
+  // Smart Quick-Add & keyword category suggestion states
+  const [quickInput, setQuickInput] = useState('');
+  const [dismissedSuggestionKey, setDismissedSuggestionKey] = useState('');
+  const [batchSavedMessage, setBatchSavedMessage] = useState<string | null>(null);
 
   // Inline custom category creation states
   const [isCreatingCustom, setIsCreatingCustom] = useState(false);
@@ -67,6 +78,9 @@ export function ExpenseModal({
       setCustomCategoryName('');
       setShowTitleSuggestions(false);
       setActiveSuggestionIdx(-1);
+      setQuickInput('');
+      setDismissedSuggestionKey('');
+      setBatchSavedMessage(null);
       return;
     }
 
@@ -92,6 +106,9 @@ export function ExpenseModal({
     setCustomCategoryName('');
     setShowTitleSuggestions(false);
     setActiveSuggestionIdx(-1);
+    setQuickInput('');
+    setDismissedSuggestionKey('');
+    setBatchSavedMessage(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialData, isOpen]);
 
@@ -126,7 +143,96 @@ export function ExpenseModal({
     return match?.amounts || [];
   }, [title, titleSuggestions]);
 
+  const parsedQuick = useMemo(
+    () => parseSmartExpenseInput(quickInput, categories, titleSuggestions),
+    [quickInput, categories, titleSuggestions]
+  );
+
+  const liveCategorySuggestion = useMemo(() => {
+    if (category || isCreatingCustom) return null;
+    const cleanKey = title.trim().toLowerCase();
+    if (cleanKey.length < 2 || dismissedSuggestionKey === cleanKey) return null;
+    return suggestCategoryForTitle(title, categories, titleSuggestions);
+  }, [title, category, isCreatingCustom, dismissedSuggestionKey, categories, titleSuggestions]);
+
   if (!isOpen) return null;
+
+  const createAndSelectCategory = (
+    label: string,
+    englishLabel: string,
+    color: string,
+    icon = 'Tag'
+  ) => {
+    const trimmed = label.trim().replace(/\s+/g, ' ');
+    if (!trimmed) return;
+
+    const existing = categories.find(
+      (c) =>
+        c.label.trim().toLowerCase() === trimmed.toLowerCase() ||
+        (c.englishLabel && c.englishLabel.trim().toLowerCase() === trimmed.toLowerCase())
+    );
+    if (existing) {
+      setCategory(existing.id);
+      setIsCreatingCustom(false);
+      setCustomCategoryName('');
+      return;
+    }
+
+    const id = `custom-${trimmed.toLowerCase().replace(/[^a-z0-9]/g, '') || 'cat'}-${Date.now().toString(36)}`;
+    const newCat: ExpenseCategory = {
+      id,
+      label: trimmed,
+      englishLabel: englishLabel || trimmed,
+      color,
+      icon,
+      isCustom: true,
+    };
+
+    if (onAddCategory) {
+      onAddCategory(newCat);
+    }
+    setCategory(id);
+    setIsCreatingCustom(false);
+    setCustomCategoryName('');
+  };
+
+  const handleApplyQuickAdd = () => {
+    if (!quickInput.trim()) return;
+    const nextTitle = parsedQuick.title || quickInput.trim();
+    setTitle(nextTitle);
+    if (parsedQuick.amount !== null) {
+      setAmount(String(parsedQuick.amount));
+    }
+    if (parsedQuick.spentBy) {
+      setSpentBy(parsedQuick.spentBy);
+    }
+    if (parsedQuick.paymentMethod) {
+      setPaymentMethod(parsedQuick.paymentMethod);
+    }
+    if (parsedQuick.categorySuggestion?.kind === 'existing') {
+      setCategory(parsedQuick.categorySuggestion.category.id);
+      setIsCreatingCustom(false);
+    } else {
+      setCategory('');
+    }
+    setDismissedSuggestionKey('');
+    setShowTitleSuggestions(false);
+    setQuickInput('');
+    if (parsedQuick.amount === null) {
+      window.setTimeout(() => amountInputRef.current?.focus(), 0);
+    }
+  };
+
+  const handleConfirmSuggestedNewCategory = (
+    suggestion: Extract<SmartCategorySuggestion, { kind: 'new' }>
+  ) => {
+    createAndSelectCategory(
+      suggestion.suggestedLabel,
+      suggestion.suggestedEnglishLabel,
+      suggestion.suggestedColor,
+      suggestion.suggestedIcon
+    );
+  };
 
   const handleSelectTitleSuggestion = (item: ExpenseTitleSuggestion) => {
     setTitle(item.title);
@@ -141,16 +247,15 @@ export function ExpenseModal({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildValidatedPayload = (): Omit<ExpenseEntry, 'id'> | null => {
     const parsedAmount = parseFloat(amount);
-    if (!title.trim() || isNaN(parsedAmount) || parsedAmount <= 0) return;
+    if (!title.trim() || isNaN(parsedAmount) || parsedAmount <= 0) return null;
     if (!category.trim() || category === '__custom__') {
       alert('Please select a category for this expense.');
-      return;
+      return null;
     }
 
-    onSave({
+    return {
       monthId: date.slice(0, 7),
       date,
       title: title.trim(),
@@ -159,43 +264,38 @@ export function ExpenseModal({
       spentBy,
       paymentMethod,
       note: note.trim(),
-    });
+    };
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = buildValidatedPayload();
+    if (!payload) return;
+    onSave(payload);
     onClose();
+  };
+
+  const handleSaveAndAddNext = () => {
+    const payload = buildValidatedPayload();
+    if (!payload) return;
+    onSave(payload);
+    setTitle('');
+    setAmount('');
+    setCategory('');
+    setNote('');
+    setQuickInput('');
+    setIsCreatingCustom(false);
+    setCustomCategoryName('');
+    setDismissedSuggestionKey('');
+    setBatchSavedMessage(`✓ "${payload.title}" সেভ হয়েছে — পরেরটি লিখুন`);
+    window.setTimeout(() => setBatchSavedMessage(null), 2500);
+    window.setTimeout(() => quickInputRef.current?.focus(), 0);
   };
 
   const handleSaveCustomCategory = () => {
     const trimmed = customCategoryName.trim().replace(/\s+/g, ' ');
     if (!trimmed) return;
-
-    // Prevent creating duplicate categories with the same name
-    const existing = categories.find(
-      (c) =>
-        c.label.trim().toLowerCase() === trimmed.toLowerCase() ||
-        (c.englishLabel && c.englishLabel.trim().toLowerCase() === trimmed.toLowerCase())
-    );
-    if (existing) {
-      setCategory(existing.id);
-      setIsCreatingCustom(false);
-      setCustomCategoryName('');
-      return;
-    }
-
-    const id = `custom-${trimmed.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString(36)}`;
-    const newCat: ExpenseCategory = {
-      id,
-      label: trimmed,
-      englishLabel: trimmed,
-      color: customCategoryColor,
-      icon: 'Tag',
-      isCustom: true,
-    };
-
-    if (onAddCategory) {
-      onAddCategory(newCat);
-    }
-    setCategory(id);
-    setIsCreatingCustom(false);
-    setCustomCategoryName('');
+    createAndSelectCategory(trimmed, trimmed, customCategoryColor, 'Tag');
   };
 
   return (
@@ -218,6 +318,95 @@ export function ExpenseModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          {batchSavedMessage && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2 text-xs font-bold text-emerald-800 animate-in fade-in duration-150">
+              {batchSavedMessage}
+            </div>
+          )}
+
+          {/* Smart Quick-Add 1-Line Parser (Add mode only) */}
+          {!initialData && (
+            <div className="rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/80 via-cyan-50/60 to-white/80 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-800">
+                  <Wand2 size={13} className="text-teal-600" />
+                  <span>Smart Quick-Add</span>
+                </span>
+                <span className="text-[10px] font-medium text-teal-700/80">
+                  এক লাইনে লিখুন (বাংলা / English)
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  ref={quickInputRef}
+                  type="text"
+                  autoFocus={!initialData}
+                  value={quickInput}
+                  onChange={(e) => setQuickInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleApplyQuickAdd();
+                    }
+                  }}
+                  placeholder='যেমন: "রিক্সা ভাড়া ৫০" বা "নিদার দুধ ৪৫০ বিকাশ"'
+                  className="min-w-0 flex-1 rounded-xl border border-teal-200 bg-white/90 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100 transition"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyQuickAdd}
+                  disabled={!quickInput.trim()}
+                  className="shrink-0 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-700 transition active:scale-95 disabled:opacity-40"
+                >
+                  Apply
+                </button>
+              </div>
+
+              {quickInput.trim() && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px] font-semibold">
+                  {parsedQuick.title && (
+                    <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-slate-700">
+                      Item: <strong>{parsedQuick.title}</strong>
+                    </span>
+                  )}
+                  {parsedQuick.amount !== null && (
+                    <span className="rounded-full bg-teal-100 text-teal-800 px-2 py-0.5">
+                      ৳{parsedQuick.amount.toLocaleString('en-IN')}
+                    </span>
+                  )}
+                  {parsedQuick.spentBy && (
+                    <span className="rounded-full bg-indigo-100 text-indigo-800 px-2 py-0.5">
+                      By: {parsedQuick.spentBy}
+                    </span>
+                  )}
+                  {parsedQuick.paymentMethod && (
+                    <span className="rounded-full bg-cyan-100 text-cyan-800 px-2 py-0.5">
+                      {parsedQuick.paymentMethod}
+                    </span>
+                  )}
+                  {parsedQuick.categorySuggestion?.kind === 'existing' && (
+                    <span
+                      className="rounded-full px-2 py-0.5 border"
+                      style={{
+                        backgroundColor: `${parsedQuick.categorySuggestion.category.color}15`,
+                        borderColor: `${parsedQuick.categorySuggestion.category.color}40`,
+                        color: parsedQuick.categorySuggestion.category.color,
+                      }}
+                    >
+                      Cat: {parsedQuick.categorySuggestion.category.label.split('(')[0].trim()}
+                    </span>
+                  )}
+                  {parsedQuick.categorySuggestion?.kind === 'new' && (
+                    <span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5">
+                      New Cat: {parsedQuick.categorySuggestion.suggestedLabel.split('(')[0].trim()}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Title & Amount Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="relative sm:order-1">
@@ -245,7 +434,7 @@ export function ExpenseModal({
               <input
                 type="text"
                 required
-                autoFocus
+                autoFocus={Boolean(initialData)}
                 autoComplete="off"
                 value={title}
                 onChange={(e) => {
@@ -472,6 +661,92 @@ export function ExpenseModal({
             </div>
           </div>
 
+          {/* Smart Keyword Category Suggestion Banner */}
+          {liveCategorySuggestion && (
+            <div
+              className={`rounded-2xl border p-3 flex flex-wrap items-center justify-between gap-2 animate-in fade-in duration-150 ${
+                liveCategorySuggestion.kind === 'existing'
+                  ? 'border-teal-200 bg-teal-50/75'
+                  : 'border-amber-200 bg-amber-50/80'
+              }`}
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                  <Sparkles
+                    size={13}
+                    className={
+                      liveCategorySuggestion.kind === 'existing' ? 'text-teal-600' : 'text-amber-600'
+                    }
+                  />
+                  {liveCategorySuggestion.kind === 'existing' ? (
+                    <span className="truncate">
+                      সাজেস্টেড ক্যাটাগরি:{' '}
+                      <span style={{ color: liveCategorySuggestion.category.color }}>
+                        {liveCategorySuggestion.category.label}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="truncate">
+                      নতুন ক্যাটাগরি সাজেশন:{' '}
+                      <span className="text-amber-900">
+                        &ldquo;{liveCategorySuggestion.suggestedLabel}&rdquo;
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-[10px] font-medium text-slate-500">
+                  {liveCategorySuggestion.reason}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {liveCategorySuggestion.kind === 'existing' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory(liveCategorySuggestion.category.id);
+                      setIsCreatingCustom(false);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl bg-teal-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-teal-700 transition active:scale-95"
+                  >
+                    <Check size={12} />
+                    <span>Apply</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomCategoryName(liveCategorySuggestion.suggestedLabel);
+                        setCustomCategoryColor(liveCategorySuggestion.suggestedColor);
+                        setIsCreatingCustom(true);
+                      }}
+                      className="rounded-xl border border-amber-300 bg-white/80 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-white transition"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleConfirmSuggestedNewCategory(liveCategorySuggestion)}
+                      className="inline-flex items-center gap-1 rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-amber-700 transition active:scale-95"
+                    >
+                      <Check size={12} />
+                      <span>Confirm & Add</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setDismissedSuggestionKey(title.trim().toLowerCase())}
+                  className="rounded-lg p-1 text-slate-400 hover:bg-white/70 hover:text-slate-600 transition"
+                  title="Dismiss suggestion"
+                >
+                  <X size={13} />
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Inline Custom Category Creator Card */}
           {isCreatingCustom && (
             <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-3.5 space-y-3 animate-in fade-in duration-200">
@@ -608,18 +883,28 @@ export function ExpenseModal({
             />
           </div>
 
-          {/* Action Buttons: Cancel has compact width, Save has proper padding */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          {/* Action Buttons: Cancel has compact width, Save & Add Next + Add Expense */}
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
             <button
               type="button"
               onClick={onClose}
-              className="flex-shrink-0 rounded-2xl border border-slate-200 bg-slate-50 px-5 sm:px-6 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition active:scale-95"
+              className="flex-shrink-0 rounded-2xl border border-slate-200 bg-slate-50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition active:scale-95"
             >
               Cancel
             </button>
+            {!initialData && (
+              <button
+                type="button"
+                onClick={handleSaveAndAddNext}
+                className="flex items-center justify-center gap-1.5 rounded-2xl border border-teal-200 bg-teal-50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-teal-800 hover:bg-teal-100 transition active:scale-95"
+              >
+                <Plus size={16} />
+                <span>Save &amp; Next</span>
+              </button>
+            )}
             <button
               type="submit"
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-6 sm:px-8 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-teal-600/25 hover:bg-teal-700 transition active:scale-95"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-5 sm:px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-teal-600/25 hover:bg-teal-700 transition active:scale-95"
             >
               <Check size={18} />
               <span>{initialData ? 'Save Changes' : 'Add Expense'}</span>
