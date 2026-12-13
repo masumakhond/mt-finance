@@ -155,8 +155,8 @@ export function IncomeModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* Row 1: Source Title (65%) & Category (35%) on the same line */}
-          <div className="grid grid-cols-[65fr_35fr] gap-2.5 sm:gap-3.5">
+          {/* Row 1: Source Title (60%) & Category (40%) on the same line */}
+          <div className="grid grid-cols-[60fr_40fr] gap-2.5 sm:gap-3.5">
             <div className="relative min-w-0">
               <div className="flex items-center justify-between gap-1 mb-1">
                 <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 truncate">
