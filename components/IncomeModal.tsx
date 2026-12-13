@@ -155,9 +155,9 @@ export function IncomeModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* Source Title & Amount Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="relative sm:order-1">
+          {/* Source Title, Amount, Date & Category Grid (Amount + Date share a row on mobile) */}
+          <div className="grid grid-cols-2 gap-3.5">
+            <div className="relative col-span-2 sm:col-span-1 sm:order-1">
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                   Income Source *
@@ -274,7 +274,7 @@ export function IncomeModal({
             </div>
 
             {!title.trim() && topQuickTitles.length > 0 && (
-              <div className="sm:col-span-2 sm:order-3 -mt-1">
+              <div className="col-span-2 sm:order-3 -mt-1">
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                   <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Frequent:
@@ -303,12 +303,12 @@ export function IncomeModal({
               </div>
             )}
 
-            <div className="sm:order-2">
+            <div className="col-span-1 sm:order-2 min-w-0">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Amount (৳) *
               </label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-lg text-emerald-600">৳</span>
+                <span className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 font-bold text-lg text-emerald-600">৳</span>
                 <input
                   ref={amountInputRef}
                   type="number"
@@ -318,7 +318,7 @@ export function IncomeModal({
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-9 pr-4 text-lg font-extrabold text-emerald-700 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+                  className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-8 sm:pl-9 pr-3 sm:pr-4 text-lg font-extrabold text-emerald-700 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
                 />
               </div>
               {quickAmounts.length > 0 && (
@@ -343,11 +343,8 @@ export function IncomeModal({
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Date & Category Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
+            <div className="col-span-1 sm:order-4 min-w-0">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Date *
               </label>
@@ -356,11 +353,11 @@ export function IncomeModal({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base sm:text-sm text-slate-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-3 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
               />
             </div>
 
-            <div>
+            <div className="col-span-2 sm:col-span-1 sm:order-5">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Category *
               </label>
