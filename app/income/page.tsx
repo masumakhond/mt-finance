@@ -37,6 +37,7 @@ import {
 import {
   formatAmount,
   getCurrentYearMonth,
+  getPrevMonthId,
   monthLabel,
   buildIncomeSummary,
   buildCategorySummary,
@@ -391,6 +392,17 @@ export default function IncomePage() {
 
   // Summaries & Usage-Based Category Sorting
   const incomeSummary = useMemo(() => buildIncomeSummary(monthEntries), [monthEntries]);
+  const prevMonthId = getPrevMonthId(currentMonthId);
+  const prevTotalEarned = useMemo(() => {
+    return entries
+      .filter((e) => e.monthId === prevMonthId || (e.date || '').startsWith(prevMonthId))
+      .reduce((sum, e) => sum + e.amount, 0);
+  }, [entries, prevMonthId]);
+  const incomeDeltaPct =
+    prevTotalEarned > 0
+      ? Math.round(((incomeSummary.total - prevTotalEarned) / prevTotalEarned) * 100)
+      : null;
+
   const categorySummary = useMemo(
     () => buildCategorySummary(monthEntries, categories),
     [monthEntries, categories]
@@ -763,7 +775,13 @@ alter publication supabase_realtime add table public.income_entries;`;
         {/* KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
           {/* Card 1: Total Income */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterEarner('all')}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterEarner === 'all' ? 'ring-2 ring-emerald-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 Total Income
@@ -775,13 +793,32 @@ alter publication supabase_realtime add table public.income_entries;`;
             <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-black text-emerald-700 leading-tight">
               {formatAmount(incomeSummary.total)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">
-              {monthEntries.length} {monthEntries.length === 1 ? 'entry' : 'entries'} logged
-            </p>
-          </div>
+            <div className="mt-0.5 flex items-center gap-1.5 flex-wrap text-[10px] sm:text-xs text-slate-400">
+              <span>{monthEntries.length} {monthEntries.length === 1 ? 'entry' : 'entries'}</span>
+              {incomeDeltaPct !== null && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold ${
+                    incomeDeltaPct > 0
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : incomeDeltaPct < 0
+                        ? 'bg-rose-50 text-rose-700'
+                        : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {incomeDeltaPct > 0 ? `+${incomeDeltaPct}%` : `${incomeDeltaPct}%`} vs prev
+                </span>
+              )}
+            </div>
+          </button>
 
           {/* Card 2: Masum */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterEarner((p) => (p === 'Masum' ? 'all' : 'Masum'))}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterEarner === 'Masum' ? 'ring-2 ring-teal-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Masum" size={20} />
@@ -795,10 +832,16 @@ alter publication supabase_realtime add table public.income_entries;`;
               {formatAmount(incomeSummary.masum)}
             </p>
             <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Masum earned</p>
-          </div>
+          </button>
 
           {/* Card 3: Toyeeba */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterEarner((p) => (p === 'Toyeeba' ? 'all' : 'Toyeeba'))}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterEarner === 'Toyeeba' ? 'ring-2 ring-pink-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Toyeeba" size={20} />
@@ -812,10 +855,16 @@ alter publication supabase_realtime add table public.income_entries;`;
               {formatAmount(incomeSummary.toyeeba)}
             </p>
             <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Toyeeba earned</p>
-          </div>
+          </button>
 
           {/* Card 4: Shared */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterEarner((p) => (p === 'Shared' ? 'all' : 'Shared'))}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterEarner === 'Shared' ? 'ring-2 ring-indigo-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Shared" size={20} />
@@ -829,7 +878,7 @@ alter publication supabase_realtime add table public.income_entries;`;
               {formatAmount(incomeSummary.shared)}
             </p>
             <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Joint income</p>
-          </div>
+          </button>
 
           {/* Card 5: Net Monthly Savings (Income - Expenses) */}
           <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5 col-span-2 sm:col-span-1">

@@ -93,6 +93,12 @@ export function IncomeModal({
 
   const topQuickTitles = useMemo(() => titleSuggestions.slice(0, 8), [titleSuggestions]);
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+  const quickAmounts = useMemo(() => {
+    const clean = title.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (!clean) return [];
+    const match = titleSuggestions.find((s) => s.title.toLowerCase() === clean);
+    return match?.amounts || [];
+  }, [title, titleSuggestions]);
 
   if (!isOpen) return null;
 
@@ -315,6 +321,27 @@ export function IncomeModal({
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-9 pr-4 text-lg font-extrabold text-emerald-700 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
                 />
               </div>
+              {quickAmounts.length > 0 && (
+                <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Usual:
+                  </span>
+                  {quickAmounts.map((val) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setAmount(String(val))}
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition active:scale-95 ${
+                        Number(amount) === val
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : 'border border-slate-200 bg-white/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
+                      }`}
+                    >
+                      ৳{val.toLocaleString('en-IN')}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

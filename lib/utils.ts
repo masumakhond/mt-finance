@@ -214,16 +214,17 @@ export function sortCategoriesByUsage(
 export interface ExpenseTitleSuggestion {
   title: string;
   category: string;
+  amounts: number[];
   count: number;
   lastDate: string;
 }
 
 /**
- * Aggregates unique previously added expense titles ordered by most-used first,
- * breaking ties by most recent date, along with their primary category.
+ * Aggregates unique previously added expense/income titles ordered by most-used first,
+ * breaking ties by most recent date, along with primary category and top quick amounts.
  */
 export function buildExpenseTitleSuggestions(
-  entries: Array<{ title: string; date: string; category: string }>
+  entries: Array<{ title: string; date: string; category: string; amount?: number }>
 ): ExpenseTitleSuggestion[] {
   const map = new Map<
     string,
@@ -233,6 +234,7 @@ export function buildExpenseTitleSuggestions(
       lastDate: string;
       lastCategory: string;
       categoryCounts: Record<string, number>;
+      amountStats: Map<number, { count: number; lastDate: string }>;
     }
   >();
 
@@ -243,19 +245,32 @@ export function buildExpenseTitleSuggestions(
     const existing = map.get(key);
     const entryDate = entry.date || '';
     const entryCategory = entry.category || '';
+    const amt = Number(entry.amount) || 0;
 
     if (!existing) {
+      const amountStats = new Map<number, { count: number; lastDate: string }>();
+      if (amt > 0) amountStats.set(amt, { count: 1, lastDate: entryDate });
       map.set(key, {
         title: cleanTitle,
         count: 1,
         lastDate: entryDate,
         lastCategory: entryCategory,
         categoryCounts: entryCategory ? { [entryCategory]: 1 } : {},
+        amountStats,
       });
     } else {
       existing.count += 1;
       if (entryCategory) {
         existing.categoryCounts[entryCategory] = (existing.categoryCounts[entryCategory] || 0) + 1;
+      }
+      if (amt > 0) {
+        const prevAmt = existing.amountStats.get(amt);
+        if (!prevAmt) {
+          existing.amountStats.set(amt, { count: 1, lastDate: entryDate });
+        } else {
+          prevAmt.count += 1;
+          if (entryDate >= prevAmt.lastDate) prevAmt.lastDate = entryDate;
+        }
       }
       if (entryDate >= existing.lastDate) {
         existing.lastDate = entryDate;
@@ -279,9 +294,18 @@ export function buildExpenseTitleSuggestions(
         }
       }
 
+      const topAmounts = Array.from(item.amountStats.entries())
+        .sort((a, b) => {
+          if (b[1].count !== a[1].count) return b[1].count - a[1].count;
+          return b[1].lastDate.localeCompare(a[1].lastDate);
+        })
+        .slice(0, 4)
+        .map(([val]) => val);
+
       return {
         title: item.title,
         category: bestCategory,
+        amounts: topAmounts,
         count: item.count,
         lastDate: item.lastDate,
       };
@@ -290,6 +314,39 @@ export function buildExpenseTitleSuggestions(
       if (b.count !== a.count) return b.count - a.count;
       return b.lastDate.localeCompare(a.lastDate);
     });
+}
+
+/**
+ * Returns the previous YYYY-MM month ID for month-over-month comparisons.
+ */
+export function getPrevMonthId(monthId: string): string {
+  const [yStr, mStr] = monthId.split('-');
+  let y = parseInt(yStr, 10);
+  let m = parseInt(mStr, 10) - 1;
+  if (isNaN(y) || isNaN(m)) return monthId;
+  if (m < 1) {
+    m = 12;
+    y -= 1;
+  }
+  return `${y}-${String(m).padStart(2, '0')}`;
+}
+
+/**
+ * Returns 'overdue' if active loan's dueDate is past today, 'soon' if within 3 days, else null.
+ */
+export function getLoanDueStatus(loan: LoanEntry): 'overdue' | 'soon' | null {
+  if (!loan.dueDate || isLoanSettled(loan)) return null;
+  const parts = loan.dueDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const dueUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  const diffDays = Math.round((dueUtc - todayUtc) / 86400000);
+
+  if (diffDays < 0) return 'overdue';
+  if (diffDays <= 3) return 'soon';
+  return null;
 }
 
 /**

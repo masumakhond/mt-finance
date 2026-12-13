@@ -42,6 +42,7 @@ import {
 import {
   formatAmount,
   getCurrentYearMonth,
+  getPrevMonthId,
   monthLabel,
   buildSpenderSummary,
   buildCategorySummary,
@@ -78,6 +79,12 @@ export default function CostTrackerDashboard() {
   const [userName, setUserName] = useState('Admin');
   const [isLoaded, setIsLoaded] = useState(false);
   const [usingLocalFallback, setUsingLocalFallback] = useState(!isCloudEnabled);
+  const [incomeSummaryEntries, setIncomeSummaryEntries] = useState<
+    { monthId: string; date: string; amount: number }[]
+  >([]);
+  const [loanSummaryRows, setLoanSummaryRows] = useState<
+    { type: string; amount: number; paidAmount: number }[]
+  >([]);
 
   // Mobile navigation & view states
   const [mobileTab, setMobileTab] = useState<MobileTab>('expenses');
@@ -169,6 +176,30 @@ export default function CostTrackerDashboard() {
         setCategories(formattedCats);
         localStorage.setItem(STORAGE_CATEGORIES, JSON.stringify(formattedCats));
       }
+
+      // 4. Lightweight cross-module cashflow summary (income + active loans)
+      const [{ data: incData }, { data: loanData }] = await Promise.all([
+        supabase.from('income_entries').select('month_id, date, amount'),
+        supabase.from('loans').select('type, amount, paid_amount'),
+      ]);
+      if (incData) {
+        setIncomeSummaryEntries(
+          incData.map((i: any) => ({
+            monthId: String(i.month_id),
+            date: String(i.date).slice(0, 10),
+            amount: Number(i.amount) || 0,
+          }))
+        );
+      }
+      if (loanData) {
+        setLoanSummaryRows(
+          loanData.map((l: any) => ({
+            type: String(l.type),
+            amount: Number(l.amount) || 0,
+            paidAmount: Number(l.paid_amount) || 0,
+          }))
+        );
+      }
     } catch (err) {
       console.error('Cloud fetch failed, using local storage', err);
     }
@@ -190,6 +221,38 @@ export default function CostTrackerDashboard() {
       if (savedBudgets) {
         try {
           setBudgets(JSON.parse(savedBudgets));
+        } catch {}
+      }
+
+      // Load cached Income & Loans for quick cashflow overview
+      const savedIncomeCache = localStorage.getItem('cost-income-v1');
+      if (savedIncomeCache) {
+        try {
+          const parsed = JSON.parse(savedIncomeCache);
+          if (Array.isArray(parsed)) {
+            setIncomeSummaryEntries(
+              parsed.map((i: any) => ({
+                monthId: String(i.monthId || ''),
+                date: String(i.date || '').slice(0, 10),
+                amount: Number(i.amount) || 0,
+              }))
+            );
+          }
+        } catch {}
+      }
+      const savedLoansCache = localStorage.getItem('cost-loans-v1');
+      if (savedLoansCache) {
+        try {
+          const parsed = JSON.parse(savedLoansCache);
+          if (Array.isArray(parsed)) {
+            setLoanSummaryRows(
+              parsed.map((l: any) => ({
+                type: String(l.type || ''),
+                amount: Number(l.amount) || 0,
+                paidAmount: Number(l.paidAmount) || 0,
+              }))
+            );
+          }
         } catch {}
       }
 
@@ -427,6 +490,35 @@ export default function CostTrackerDashboard() {
 
   // Calculations
   const spenderSummary = useMemo(() => buildSpenderSummary(monthEntries), [monthEntries]);
+  const prevMonthId = getPrevMonthId(currentMonthId);
+  const prevTotalSpent = useMemo(() => {
+    return entries
+      .filter((e) => e.monthId === prevMonthId || (e.date || '').startsWith(prevMonthId))
+      .reduce((sum, e) => sum + e.amount, 0);
+  }, [entries, prevMonthId]);
+  const expenseDeltaPct =
+    prevTotalSpent > 0
+      ? Math.round(((spenderSummary.total - prevTotalSpent) / prevTotalSpent) * 100)
+      : null;
+
+  const monthIncomeTotal = useMemo(() => {
+    return incomeSummaryEntries
+      .filter((i) => i.monthId === currentMonthId || (i.date || '').startsWith(currentMonthId))
+      .reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+  }, [incomeSummaryEntries, currentMonthId]);
+
+  const loanNetDue = useMemo(() => {
+    let receivable = 0;
+    let payable = 0;
+    for (const l of loanSummaryRows) {
+      const rem = Math.max(0, (Number(l.amount) || 0) - (Number(l.paidAmount) || 0));
+      if (rem <= 0.01) continue;
+      if (l.type === 'lent') receivable += rem;
+      else payable += rem;
+    }
+    return { receivable, payable };
+  }, [loanSummaryRows]);
+
   const categorySummary = useMemo(
     () => buildCategorySummary(monthEntries, categories),
     [monthEntries, categories]
@@ -531,6 +623,35 @@ export default function CostTrackerDashboard() {
     if (isCloudEnabled && supabase) {
       await supabase.from('expense_categories').delete().eq('id', catId);
     }
+  };
+
+  const handleRenameCategory = async (catId: string, newLabel: string) => {
+    const updated = categories.map((c) => (c.id === catId ? { ...c, label: newLabel } : c));
+    setCategories(updated);
+    localStorage.setItem(STORAGE_CATEGORIES, JSON.stringify(updated));
+
+    if (isCloudEnabled && supabase) {
+      await supabase.from('expense_categories').update({ label: newLabel }).eq('id', catId);
+    }
+  };
+
+  const handleMergeCategory = async (sourceId: string, targetId: string) => {
+    const updatedEntries = entries.map((e) =>
+      e.category === sourceId ? { ...e, category: targetId } : e
+    );
+    persistEntries(updatedEntries);
+    if (filterCategory === sourceId) {
+      setFilterCategory(targetId);
+    }
+
+    if (isCloudEnabled && supabase) {
+      await supabase
+        .from('expense_entries')
+        .update({ category: targetId })
+        .eq('category', sourceId);
+    }
+
+    await handleDeleteCategory(sourceId);
   };
 
   const handleLogout = async () => {
@@ -769,7 +890,13 @@ export default function CostTrackerDashboard() {
         {/* Metric Cards Grid for Mobile & Desktop */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4">
           {/* Card 1: Total Spent */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterSpender('all')}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterSpender === 'all' ? 'ring-2 ring-teal-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 Total Expenses
@@ -781,13 +908,32 @@ export default function CostTrackerDashboard() {
             <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-black text-slate-900 leading-tight">
               {formatAmount(spenderSummary.total)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">
-              {monthEntries.length} items logged
-            </p>
-          </div>
+            <div className="mt-0.5 flex items-center gap-1.5 flex-wrap text-[10px] sm:text-xs text-slate-400">
+              <span>{monthEntries.length} items</span>
+              {expenseDeltaPct !== null && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold ${
+                    expenseDeltaPct > 0
+                      ? 'bg-rose-50 text-rose-700'
+                      : expenseDeltaPct < 0
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {expenseDeltaPct > 0 ? `+${expenseDeltaPct}%` : `${expenseDeltaPct}%`} vs prev
+                </span>
+              )}
+            </div>
+          </button>
 
           {/* Card 2: Shared Household */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterSpender((p) => (p === 'Shared' ? 'all' : 'Shared'))}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterSpender === 'Shared' ? 'ring-2 ring-indigo-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Shared" size={20} />
@@ -801,10 +947,16 @@ export default function CostTrackerDashboard() {
               {formatAmount(spenderSummary.shared)}
             </p>
             <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Joint family</p>
-          </div>
+          </button>
 
           {/* Card 3: Masum's Share */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterSpender((p) => (p === 'Masum' ? 'all' : 'Masum'))}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterSpender === 'Masum' ? 'ring-2 ring-teal-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Masum" size={20} />
@@ -818,10 +970,16 @@ export default function CostTrackerDashboard() {
               {formatAmount(spenderSummary.masum)}
             </p>
             <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Masum paid</p>
-          </div>
+          </button>
 
           {/* Card 4: Toyeeba's Share */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterSpender((p) => (p === 'Toyeeba' ? 'all' : 'Toyeeba'))}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterSpender === 'Toyeeba' ? 'ring-2 ring-pink-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Toyeeba" size={20} />
@@ -835,10 +993,16 @@ export default function CostTrackerDashboard() {
               {formatAmount(spenderSummary.toyeeba)}
             </p>
             <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Toyeeba paid</p>
-          </div>
+          </button>
 
           {/* Card 5: Nida's Share */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterSpender((p) => (p === 'Nida' ? 'all' : 'Nida'))}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterSpender === 'Nida' ? 'ring-2 ring-purple-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Nida" size={20} />
@@ -852,10 +1016,16 @@ export default function CostTrackerDashboard() {
               {formatAmount(spenderSummary.nida)}
             </p>
             <p className="mt-0.5 text-[10px] sm:text-xs text-purple-600 font-medium">Child&apos;s expenses</p>
-          </div>
+          </button>
 
           {/* Card 6: Parents' Share */}
-          <div className="rounded-2xl ios-glass-card p-3.5 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setFilterSpender((p) => (p === 'Parents' ? 'all' : 'Parents'))}
+            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+              filterSpender === 'Parents' ? 'ring-2 ring-amber-500/70' : ''
+            }`}
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 <SpenderIcon spender="Parents" size={20} />
@@ -869,8 +1039,68 @@ export default function CostTrackerDashboard() {
               {formatAmount(spenderSummary.parents)}
             </p>
             <p className="mt-0.5 text-[10px] sm:text-xs text-amber-700 font-medium">Parents&apos; expenses</p>
-          </div>
+          </button>
         </div>
+
+        {/* Compact Cross-Module Cashflow & Loans Overview Strip */}
+        {(monthIncomeTotal > 0 || loanNetDue.payable > 0 || loanNetDue.receivable > 0) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl ios-glass-card px-4 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {monthIncomeTotal > 0 && (
+                <>
+                  <Link
+                    href="/income"
+                    className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-emerald-700 transition"
+                  >
+                    <TrendingUp size={14} className="text-emerald-600" />
+                    <span>Income:</span>
+                    <strong className="text-emerald-700">{formatAmount(monthIncomeTotal)}</strong>
+                  </Link>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600">
+                    <span>Net Cashflow:</span>
+                    <strong
+                      className={
+                        monthIncomeTotal - spenderSummary.total >= 0
+                          ? 'text-teal-700'
+                          : 'text-rose-600'
+                      }
+                    >
+                      {monthIncomeTotal - spenderSummary.total >= 0 ? '+' : '-'}
+                      {formatAmount(Math.abs(monthIncomeTotal - spenderSummary.total))}
+                    </strong>
+                  </span>
+                </>
+              )}
+              {(loanNetDue.payable > 0 || loanNetDue.receivable > 0) && (
+                <Link
+                  href="/loans"
+                  className="inline-flex items-center gap-2 font-semibold text-slate-600 hover:text-teal-700 transition"
+                >
+                  <HandCoins size={14} className="text-amber-600" />
+                  {loanNetDue.receivable > 0 && (
+                    <span>
+                      To Receive: <strong className="text-emerald-700">{formatAmount(loanNetDue.receivable)}</strong>
+                    </span>
+                  )}
+                  {loanNetDue.payable > 0 && (
+                    <span>
+                      To Pay: <strong className="text-rose-600">{formatAmount(loanNetDue.payable)}</strong>
+                    </span>
+                  )}
+                </Link>
+              )}
+            </div>
+            {filterSpender !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setFilterSpender('all')}
+                className="rounded-lg bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-700 hover:bg-teal-100 transition"
+              >
+                Filtered: {filterSpender} ✕
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Content Body Based on Mobile Tab or Desktop View */}
         {/* On desktop (sm/md/lg), show Budget & Charts side-by-side */}
@@ -1300,6 +1530,9 @@ export default function CostTrackerDashboard() {
         categories={categories}
         onAddCategory={handleAddCategory}
         onDeleteCategory={handleDeleteCategory}
+        onRenameCategory={handleRenameCategory}
+        onMergeCategory={handleMergeCategory}
+        categoryCounts={totalCategoryUsageCounts}
       />
     </div>
   );

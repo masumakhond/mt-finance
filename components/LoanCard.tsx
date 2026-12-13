@@ -10,9 +10,10 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Calendar,
+  AlertTriangle,
 } from 'lucide-react';
 import { LoanEntry } from '@/lib/types';
-import { formatAmount, getLoanRemaining, isLoanSettled } from '@/lib/utils';
+import { formatAmount, getLoanDueStatus, getLoanRemaining, isLoanSettled } from '@/lib/utils';
 
 interface LoanCardProps {
   loan: LoanEntry;
@@ -37,6 +38,7 @@ export function LoanCard({
   const remaining = getLoanRemaining(loan);
   const percent = principal > 0 ? Math.min(100, Math.round((paid / principal) * 100)) : 0;
   const isSettled = isLoanSettled(loan);
+  const dueStatus = getLoanDueStatus(loan);
 
   return (
     <div className="rounded-2xl ios-glass-row p-3.5 sm:p-4 transition hover:brightness-[1.02]">
@@ -78,6 +80,18 @@ export function LoanCard({
                 {percent}% {isLent ? 'Received' : 'Paid'}
               </span>
             ) : null}
+
+            {dueStatus === 'overdue' && (
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-rose-100 border border-rose-200 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                <AlertTriangle size={10} />
+                <span>Overdue</span>
+              </span>
+            )}
+            {dueStatus === 'soon' && (
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                <span>Due Soon</span>
+              </span>
+            )}
           </div>
 
           <h4
@@ -93,7 +107,9 @@ export function LoanCard({
               {loan.date}
             </span>
             {loan.dueDate && !isSettled && (
-              <span className="text-amber-700 font-medium">Due: {loan.dueDate}</span>
+              <span className={dueStatus === 'overdue' ? 'text-rose-600 font-bold' : 'text-amber-700 font-medium'}>
+                Due: {loan.dueDate}
+              </span>
             )}
           </div>
         </div>

@@ -20,7 +20,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { LoanEntry, LoanPayment, LoanType, LoanStatus } from '@/lib/types';
-import { formatAmount, buildLoanSummary, getLoanRemaining, isLoanSettled } from '@/lib/utils';
+import { formatAmount, buildLoanSummary, getLoanDueStatus, getLoanRemaining, isLoanSettled } from '@/lib/utils';
 import { getSupabaseClient, isCloudEnabled } from '@/lib/supabase';
 import { downloadLoanStatementPdf } from '@/lib/pdf';
 import { LoanCard } from '@/components/LoanCard';
@@ -495,6 +495,10 @@ export default function LoansPage() {
     () => loans.filter((l) => l.type === 'borrowed' && !isLoanSettled(l)).length,
     [loans]
   );
+  const overdueCount = useMemo(
+    () => loans.filter((l) => getLoanDueStatus(l) === 'overdue').length,
+    [loans]
+  );
 
   const displayedLoans = useMemo(() => {
     return loans.filter((loan) => {
@@ -784,8 +788,13 @@ alter publication supabase_realtime add table public.loan_entries;`;
             <p className="mt-2 text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
               {loanSummary.activeCount} <span className="text-xs font-bold text-slate-400">Active</span>
             </p>
-            <p className="text-[10px] sm:text-[11px] font-medium text-emerald-600 mt-0.5">
-              {loanSummary.settledCount} Fully Settled
+            <p className="text-[10px] sm:text-[11px] font-medium text-emerald-600 mt-0.5 flex items-center gap-1.5 flex-wrap">
+              <span>{loanSummary.settledCount} Settled</span>
+              {overdueCount > 0 && (
+                <span className="inline-flex items-center rounded-full bg-rose-100 border border-rose-200 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
+                  {overdueCount} Overdue
+                </span>
+              )}
             </p>
           </div>
         </div>
