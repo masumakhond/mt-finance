@@ -155,12 +155,12 @@ export function IncomeModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* Source Title, Amount, Date & Category Grid (Amount + Date share a row on mobile) */}
-          <div className="grid grid-cols-2 gap-3.5">
-            <div className="relative col-span-2 sm:col-span-1 sm:order-1">
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Income Source *
+          {/* Row 1: Source Title (65%) & Category (35%) on the same line */}
+          <div className="grid grid-cols-[65fr_35fr] gap-2.5 sm:gap-3.5">
+            <div className="relative min-w-0">
+              <div className="flex items-center justify-between gap-1 mb-1">
+                <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 truncate">
+                  Source *
                 </label>
                 {titleSuggestions.length > 0 && (
                   <button
@@ -170,11 +170,11 @@ export function IncomeModal({
                       setShowTitleSuggestions((prev) => !prev);
                       setActiveSuggestionIdx(-1);
                     }}
-                    className="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 hover:underline"
+                    className="shrink-0 text-[10px] sm:text-[11px] font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-0.5 hover:underline"
                     title="Show previously used income sources"
                   >
                     <History size={11} />
-                    <span>History ({titleSuggestions.length})</span>
+                    <span>({titleSuggestions.length})</span>
                   </button>
                 )}
               </div>
@@ -217,12 +217,12 @@ export function IncomeModal({
                     setShowTitleSuggestions(false);
                   }
                 }}
-                placeholder="e.g. Monthly Salary, Tuition, Project..."
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base sm:text-sm text-slate-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+                placeholder="e.g. Salary, Tuition..."
+                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-3 sm:px-4 py-3 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
               />
 
               {showTitleSuggestions && matchingSuggestions.length > 0 && (
-                <div className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-48 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                <div className="absolute left-0 top-full z-30 mt-1.5 w-[min(88vw,360px)] sm:w-full max-h-48 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
                   <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Previously Added Sources
                   </div>
@@ -273,38 +273,64 @@ export function IncomeModal({
               )}
             </div>
 
-            {!title.trim() && topQuickTitles.length > 0 && (
-              <div className="col-span-2 sm:order-3 -mt-1">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Frequent:
-                  </span>
-                  {topQuickTitles.map((item) => {
-                    const matchedCat = item.category ? categoryMap.get(item.category) : undefined;
-                    return (
-                      <button
-                        key={item.title}
-                        type="button"
-                        onClick={() => handleSelectTitleSuggestion(item)}
-                        className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 transition"
-                      >
-                        {matchedCat && (
-                          <span
-                            className="h-1.5 w-1.5 rounded-full shrink-0"
-                            style={{ backgroundColor: matchedCat.color }}
-                          />
-                        )}
-                        <span>{item.title}</span>
-                        <span className="text-[9px] font-bold text-slate-400">{item.count}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <div className="min-w-0">
+              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1 truncate">
+                Category *
+              </label>
+              <select
+                required
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={`w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2 sm:px-3 py-3 text-[15px] sm:text-sm font-medium outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition ${
+                  !category ? 'text-slate-400 font-normal' : 'text-slate-800'
+                }`}
+              >
+                <option value="" disabled className="text-slate-400">
+                  Select *
+                </option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id} className="text-slate-800 font-medium">
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
-            <div className="col-span-1 sm:order-2 min-w-0">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+          {!title.trim() && topQuickTitles.length > 0 && (
+            <div className="-mt-1.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Frequent:
+                </span>
+                {topQuickTitles.map((item) => {
+                  const matchedCat = item.category ? categoryMap.get(item.category) : undefined;
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      onClick={() => handleSelectTitleSuggestion(item)}
+                      className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 transition"
+                    >
+                      {matchedCat && (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: matchedCat.color }}
+                        />
+                      )}
+                      <span>{item.title}</span>
+                      <span className="text-[9px] font-bold text-slate-400">{item.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Row 2: Amount & Date side by side */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+            <div className="min-w-0">
+              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Amount (৳) *
               </label>
               <div className="relative">
@@ -344,8 +370,8 @@ export function IncomeModal({
               )}
             </div>
 
-            <div className="col-span-1 sm:order-4 min-w-0">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+            <div className="min-w-0">
+              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Date *
               </label>
               <input
@@ -355,29 +381,6 @@ export function IncomeModal({
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-3 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
               />
-            </div>
-
-            <div className="col-span-2 sm:col-span-1 sm:order-5">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Category *
-              </label>
-              <select
-                required
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={`w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base sm:text-sm font-medium outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition ${
-                  !category ? 'text-slate-400 font-normal' : 'text-slate-800'
-                }`}
-              >
-                <option value="" disabled className="text-slate-400">
-                  -- Select Category * --
-                </option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id} className="text-slate-800 font-medium">
-                    {cat.label}
-                  </option>
-                ))}
-              </select>
             </div>
           </div>
 

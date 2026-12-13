@@ -442,12 +442,12 @@ export function ExpenseModal({
             </div>
           )}
 
-          {/* Title, Amount, Date & Category Grid (Amount + Date share a row on mobile) */}
-          <div className="grid grid-cols-2 gap-3.5">
-            <div className="relative col-span-2 sm:col-span-1 sm:order-1">
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Expense Title *
+          {/* Row 1: Title (65%) & Category (35%) on the same line */}
+          <div className="grid grid-cols-[65fr_35fr] gap-2.5 sm:gap-3.5">
+            <div className="relative min-w-0">
+              <div className="flex items-center justify-between gap-1 mb-1">
+                <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 truncate">
+                  Title *
                 </label>
                 {titleSuggestions.length > 0 && (
                   <button
@@ -457,11 +457,11 @@ export function ExpenseModal({
                       setShowTitleSuggestions((prev) => !prev);
                       setActiveSuggestionIdx(-1);
                     }}
-                    className="text-[11px] font-bold text-teal-600 hover:text-teal-700 flex items-center gap-1 hover:underline"
+                    className="shrink-0 text-[10px] sm:text-[11px] font-bold text-teal-600 hover:text-teal-700 flex items-center gap-0.5 hover:underline"
                     title="Show previously used titles"
                   >
                     <History size={11} />
-                    <span>History ({titleSuggestions.length})</span>
+                    <span>({titleSuggestions.length})</span>
                   </button>
                 )}
               </div>
@@ -505,13 +505,13 @@ export function ExpenseModal({
                     setShowTitleSuggestions(false);
                   }
                 }}
-                placeholder="e.g. Weekly Grocery, DESCO Bill..."
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
+                placeholder="e.g. Grocery, রিক্সা..."
+                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-3 sm:px-4 py-3 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
               />
 
               {/* Autocomplete Suggestions Dropdown */}
               {showTitleSuggestions && matchingSuggestions.length > 0 && (
-                <div className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-48 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                <div className="absolute left-0 top-full z-30 mt-1.5 w-[min(88vw,360px)] sm:w-full max-h-48 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
                   <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Previously Added Titles
                   </div>
@@ -562,39 +562,90 @@ export function ExpenseModal({
               )}
             </div>
 
-            {/* Quick-Tap Frequent Title Chips (visible when title is empty) */}
-            {!title.trim() && topQuickTitles.length > 0 && (
-              <div className="col-span-2 sm:order-3 -mt-1">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Frequent:
-                  </span>
-                  {topQuickTitles.map((item) => {
-                    const matchedCat = item.category ? categoryMap.get(item.category) : undefined;
-                    return (
-                      <button
-                        key={item.title}
-                        type="button"
-                        onClick={() => handleSelectTitleSuggestion(item)}
-                        className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 active:scale-95 transition"
-                      >
-                        {matchedCat && (
-                          <span
-                            className="h-1.5 w-1.5 rounded-full shrink-0"
-                            style={{ backgroundColor: matchedCat.color }}
-                          />
-                        )}
-                        <span>{item.title}</span>
-                        <span className="text-[9px] font-bold text-slate-400">{item.count}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-1 mb-1">
+                <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 truncate">
+                  Category *
+                </label>
+                {!isCreatingCustom && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCreatingCustom(true)}
+                    className="shrink-0 text-[10px] sm:text-[11px] font-bold text-teal-600 hover:text-teal-700 flex items-center gap-0.5 hover:underline"
+                    title="Create custom category"
+                  >
+                    <Plus size={11} />
+                    <span className="hidden sm:inline">Custom</span>
+                    <span className="sm:hidden">New</span>
+                  </button>
+                )}
               </div>
-            )}
 
-            <div className="col-span-1 sm:order-2 min-w-0">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <select
+                required
+                value={isCreatingCustom ? '__custom__' : category}
+                onChange={(e) => {
+                  if (e.target.value === '__custom__') {
+                    setIsCreatingCustom(true);
+                  } else {
+                    setCategory(e.target.value);
+                    setIsCreatingCustom(false);
+                  }
+                }}
+                className={`w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2 sm:px-3 py-3 text-[15px] sm:text-sm font-medium outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition ${
+                  !category && !isCreatingCustom ? 'text-slate-400 font-normal' : 'text-slate-800'
+                }`}
+              >
+                <option value="" disabled className="text-slate-400">
+                  Select *
+                </option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id} className="text-slate-800 font-medium">
+                    {cat.label}
+                  </option>
+                ))}
+                <option value="__custom__" className="font-bold text-teal-700">
+                  ✨ + Custom Category...
+                </option>
+              </select>
+            </div>
+          </div>
+
+          {/* Quick-Tap Frequent Title Chips (visible when title is empty) */}
+          {!title.trim() && topQuickTitles.length > 0 && (
+            <div className="-mt-1.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Frequent:
+                </span>
+                {topQuickTitles.map((item) => {
+                  const matchedCat = item.category ? categoryMap.get(item.category) : undefined;
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      onClick={() => handleSelectTitleSuggestion(item)}
+                      className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 active:scale-95 transition"
+                    >
+                      {matchedCat && (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: matchedCat.color }}
+                        />
+                      )}
+                      <span>{item.title}</span>
+                      <span className="text-[9px] font-bold text-slate-400">{item.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Row 2: Amount & Date side by side */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+            <div className="min-w-0">
+              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Amount (৳) *
               </label>
               <div className="relative">
@@ -634,8 +685,8 @@ export function ExpenseModal({
               )}
             </div>
 
-            <div className="col-span-1 sm:order-4 min-w-0">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+            <div className="min-w-0">
+              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Date *
               </label>
               <input
@@ -645,52 +696,6 @@ export function ExpenseModal({
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-3 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
               />
-            </div>
-
-            <div className="col-span-2 sm:col-span-1 sm:order-5">
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Category *
-                </label>
-                {!isCreatingCustom && (
-                  <button
-                    type="button"
-                    onClick={() => setIsCreatingCustom(true)}
-                    className="text-[11px] font-bold text-teal-600 hover:text-teal-700 flex items-center gap-0.5 hover:underline"
-                  >
-                    <Plus size={12} />
-                    <span>Custom</span>
-                  </button>
-                )}
-              </div>
-
-              <select
-                required
-                value={isCreatingCustom ? '__custom__' : category}
-                onChange={(e) => {
-                  if (e.target.value === '__custom__') {
-                    setIsCreatingCustom(true);
-                  } else {
-                    setCategory(e.target.value);
-                    setIsCreatingCustom(false);
-                  }
-                }}
-                className={`w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base sm:text-sm font-medium outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition ${
-                  !category && !isCreatingCustom ? 'text-slate-400 font-normal' : 'text-slate-800'
-                }`}
-              >
-                <option value="" disabled className="text-slate-400">
-                  -- Select Category * --
-                </option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id} className="text-slate-800 font-medium">
-                    {cat.label}
-                  </option>
-                ))}
-                <option value="__custom__" className="font-bold text-teal-700">
-                  ✨ + Custom Category...
-                </option>
-              </select>
             </div>
           </div>
 
