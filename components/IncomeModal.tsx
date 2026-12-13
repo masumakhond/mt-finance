@@ -138,10 +138,10 @@ export function IncomeModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/35 p-0 sm:p-4 backdrop-blur-md transition-all">
-      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl ios-glass-sheet p-5 sm:p-6 max-h-[92vh] overflow-y-auto pb-[env(safe-area-inset-bottom,20px)] sm:pb-6">
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 sm:hidden" />
+      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl ios-glass-sheet px-4 pt-3.5 pb-[max(14px,env(safe-area-inset-bottom))] sm:p-6 max-h-[94vh] overflow-y-auto">
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
 
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <h3 className="text-base sm:text-lg font-bold text-slate-800">
             {initialData ? 'Edit Income Entry' : 'Add New Income'}
           </h3>
@@ -154,9 +154,9 @@ export function IncomeModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* Row 1: Source Title (60%) & Category (40%) on the same line */}
-          <div className="grid grid-cols-[60fr_40fr] gap-2.5 sm:gap-3.5">
+        <form onSubmit={handleSubmit} className="mt-2.5 sm:mt-4 space-y-2.5 sm:space-y-3.5">
+          {/* Row 1: Source Title (55%) & Category (45%) on the same line */}
+          <div className="grid grid-cols-[55fr_45fr] gap-2 sm:gap-3.5">
             <div className="relative min-w-0">
               <div className="flex items-center justify-between gap-1 mb-1">
                 <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 truncate">

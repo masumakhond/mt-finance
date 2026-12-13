@@ -9,7 +9,6 @@ import {
   suggestCategoryForTitle,
   SmartCategorySuggestion,
 } from '@/lib/smartExpense';
-import { PAYMENT_METHODS } from '@/lib/constants';
 import { SpenderIcon } from '@/components/SpenderIcon';
 
 interface ExpenseModalProps {
@@ -310,11 +309,11 @@ export function ExpenseModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/35 p-0 sm:p-4 backdrop-blur-md transition-all">
-      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl ios-glass-sheet p-5 sm:p-6 max-h-[92vh] overflow-y-auto pb-[env(safe-area-inset-bottom,20px)] sm:pb-6">
+      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl ios-glass-sheet px-4 pt-3.5 pb-[max(14px,env(safe-area-inset-bottom))] sm:p-6 max-h-[94vh] overflow-y-auto">
         {/* Mobile Pull Handle */}
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 sm:hidden" />
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
 
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-base sm:text-lg font-bold text-slate-800 truncate">
               {initialData ? 'Edit Expense Entry' : 'Add New Expense'}
@@ -353,7 +352,7 @@ export function ExpenseModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-2.5 sm:mt-4 space-y-2.5 sm:space-y-3.5">
           {batchSavedMessage && (
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2 text-xs font-bold text-emerald-800 animate-in fade-in duration-150">
               {batchSavedMessage}
@@ -442,8 +441,8 @@ export function ExpenseModal({
             </div>
           )}
 
-          {/* Row 1: Title (60%) & Category (40%) on the same line */}
-          <div className="grid grid-cols-[60fr_40fr] gap-2.5 sm:gap-3.5">
+          {/* Row 1: Title (55%) & Category (45%) on the same line */}
+          <div className="grid grid-cols-[55fr_45fr] gap-2 sm:gap-3.5">
             <div className="relative min-w-0">
               <div className="flex items-center justify-between gap-1 mb-1">
                 <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 truncate">
@@ -506,7 +505,7 @@ export function ExpenseModal({
                   }
                 }}
                 placeholder="e.g. Grocery, রিক্সা..."
-                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-3 sm:px-4 py-3 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
+                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-3 sm:px-4 py-2 sm:py-2.5 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
               />
 
               {/* Autocomplete Suggestions Dropdown */}
@@ -592,7 +591,7 @@ export function ExpenseModal({
                     setIsCreatingCustom(false);
                   }
                 }}
-                className={`w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2 sm:px-3 py-3 text-[15px] sm:text-sm font-medium outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition ${
+                className={`w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2 sm:px-3 py-2 sm:py-2.5 text-[15px] sm:text-sm font-medium outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition ${
                   !category && !isCreatingCustom ? 'text-slate-400 font-normal' : 'text-slate-800'
                 }`}
               >
@@ -643,13 +642,13 @@ export function ExpenseModal({
           )}
 
           {/* Row 2: Amount & Date side by side */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3.5">
             <div className="min-w-0">
-              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-0.5">
                 Amount (৳) *
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 font-bold text-lg text-slate-400">৳</span>
+                <span className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 font-bold text-base sm:text-lg text-slate-400">৳</span>
                 <input
                   ref={amountInputRef}
                   type="number"
@@ -659,11 +658,11 @@ export function ExpenseModal({
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-8 sm:pl-9 pr-3 sm:pr-4 text-lg font-extrabold text-slate-900 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
+                  className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 py-2 sm:py-2.5 pl-8 sm:pl-9 pr-3 sm:pr-4 text-base sm:text-lg font-extrabold text-slate-900 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
                 />
               </div>
               {quickAmounts.length > 0 && (
-                <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <div className="mt-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                   <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Usual:
                   </span>
@@ -686,7 +685,7 @@ export function ExpenseModal({
             </div>
 
             <div className="min-w-0">
-              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-0.5">
                 Date *
               </label>
               <input
@@ -694,7 +693,7 @@ export function ExpenseModal({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-3 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
+                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-2 sm:py-2.5 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
               />
             </div>
           </div>
@@ -864,69 +863,50 @@ export function ExpenseModal({
             </div>
           )}
 
-          {/* Spender & Payment Method Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Spent By *
-              </label>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {(['Shared', 'Masum', 'Toyeeba', 'Nida', 'Parents'] as SpenderType[]).map((person) => (
-                  <button
-                    key={person}
-                    type="button"
-                    onClick={() => setSpentBy(person)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 sm:py-2.5 text-xs font-bold transition active:scale-95 ${
-                      spentBy === person
-                        ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/30 ring-2 ring-teal-600 ring-offset-1'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
-                    <SpenderIcon spender={person} size={18} />
-                    <span>{person}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Payment Method
-              </label>
-              <select
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value as PaymentMethodType)}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base sm:text-sm font-medium text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
-              >
-                {PAYMENT_METHODS.map((method) => (
-                  <option key={method} value={method}>
-                    {method}
-                  </option>
-                ))}
-              </select>
+          {/* Spender Selector (Payment Method removed for faster mobile entry) */}
+          <div>
+            <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Spent By *
+            </label>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+              {(['Shared', 'Masum', 'Toyeeba', 'Nida', 'Parents'] as SpenderType[]).map((person) => (
+                <button
+                  key={person}
+                  type="button"
+                  onClick={() => setSpentBy(person)}
+                  className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-bold transition active:scale-95 ${
+                    spentBy === person
+                      ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/30 ring-2 ring-teal-600 ring-offset-1'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  <SpenderIcon spender={person} size={16} />
+                  <span>{person}</span>
+                </button>
+              ))}
             </div>
           </div>
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+            <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-0.5">
               Note (Optional)
             </label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Paid via bKash, invoice saved..."
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
+              placeholder="Optional note..."
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 sm:py-2.5 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
             />
           </div>
 
           {/* Action Buttons: clean 2-row grid on mobile, inline row on desktop */}
-          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 sm:gap-2.5 pt-2 border-t border-slate-100">
             <button
               type="button"
               onClick={onClose}
-              className="sm:order-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition active:scale-95 whitespace-nowrap"
+              className="sm:order-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition active:scale-95 whitespace-nowrap"
             >
               Cancel
             </button>
@@ -934,9 +914,9 @@ export function ExpenseModal({
               <button
                 type="button"
                 onClick={handleSaveAndAddNext}
-                className="sm:order-2 flex items-center justify-center gap-1.5 rounded-2xl border border-teal-200 bg-teal-50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-teal-800 hover:bg-teal-100 transition active:scale-95 whitespace-nowrap"
+                className="sm:order-2 flex items-center justify-center gap-1.5 rounded-2xl border border-teal-200 bg-teal-50 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-teal-800 hover:bg-teal-100 transition active:scale-95 whitespace-nowrap"
               >
-                <Plus size={16} />
+                <Plus size={15} />
                 <span>Save &amp; Next</span>
               </button>
             )}
@@ -944,9 +924,9 @@ export function ExpenseModal({
               type="submit"
               className={`${
                 !initialData ? 'col-span-2 sm:col-span-1' : ''
-              } sm:order-3 flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-5 sm:px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-teal-600/25 hover:bg-teal-700 transition active:scale-95 whitespace-nowrap`}
+              } sm:order-3 flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-5 sm:px-7 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-teal-600/25 hover:bg-teal-700 transition active:scale-95 whitespace-nowrap`}
             >
-              <Check size={18} />
+              <Check size={17} />
               <span>{initialData ? 'Save Changes' : 'Add Expense'}</span>
             </button>
           </div>
