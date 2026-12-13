@@ -786,25 +786,25 @@ export default function CostTrackerDashboard() {
       </header>
 
       {/* Main Container */}
-      <main className="mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      <main className="mx-auto max-w-7xl px-3 sm:px-6 py-2 sm:py-6 space-y-2 sm:space-y-6">
         {/* Month Selector Bar & Desktop Action Buttons */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl sm:rounded-3xl ios-glass-card p-3 sm:p-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl ios-glass-card p-2 sm:p-4">
           {/* Month & Year Navigation */}
           <div className="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-95 transition"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-95 transition"
               title="Previous Month"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={18} />
             </button>
 
             <div className="flex items-center gap-1.5">
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 sm:px-3 py-2 text-sm font-bold text-slate-800 outline-none focus:border-teal-500 focus:bg-white"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-teal-500 focus:bg-white"
               >
                 {MONTHS.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -816,7 +816,7 @@ export default function CostTrackerDashboard() {
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 sm:px-3 py-2 text-sm font-bold text-slate-800 outline-none focus:border-teal-500 focus:bg-white"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-teal-500 focus:bg-white"
               >
                 {YEARS.map((y) => (
                   <option key={y} value={y}>
@@ -829,10 +829,10 @@ export default function CostTrackerDashboard() {
             <button
               type="button"
               onClick={handleNextMonth}
-              className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-95 transition"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 active:scale-95 transition"
               title="Next Month"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={18} />
             </button>
           </div>
 
@@ -887,32 +887,32 @@ export default function CostTrackerDashboard() {
           </div>
         )}
 
-        {/* Metric Cards Grid for Mobile & Desktop */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4">
+        {/* Metric Cards Grid for Mobile (3x2 compact) & Desktop (6 cols) */}
+        <div className="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-4">
           {/* Card 1: Total Spent */}
           <button
             type="button"
             onClick={() => setFilterSpender('all')}
-            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+            className={`text-left rounded-xl sm:rounded-2xl ios-glass-card p-2 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
               filterSpender === 'all' ? 'ring-2 ring-teal-500/70' : ''
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                Total Expenses
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 truncate">
+                Total
               </span>
-              <div className="rounded-xl bg-teal-50 p-1.5 sm:p-2 text-teal-600">
-                <Wallet size={16} />
+              <div className="rounded-lg sm:rounded-xl bg-teal-50 p-1 sm:p-2 text-teal-600 shrink-0">
+                <Wallet size={13} className="sm:w-4 sm:h-4" />
               </div>
             </div>
-            <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-black text-slate-900 leading-tight">
+            <p className="mt-1 sm:mt-2 text-sm sm:text-2xl font-black text-slate-900 leading-tight truncate">
               {formatAmount(spenderSummary.total)}
             </p>
-            <div className="mt-0.5 flex items-center gap-1.5 flex-wrap text-[10px] sm:text-xs text-slate-400">
+            <div className="mt-0.5 flex items-center gap-1 flex-wrap text-[9px] sm:text-xs text-slate-400">
               <span>{monthEntries.length} items</span>
               {expenseDeltaPct !== null && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold ${
+                  className={`hidden sm:inline-flex rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                     expenseDeltaPct > 0
                       ? 'bg-rose-50 text-rose-700'
                       : expenseDeltaPct < 0
@@ -930,121 +930,121 @@ export default function CostTrackerDashboard() {
           <button
             type="button"
             onClick={() => setFilterSpender((p) => (p === 'Shared' ? 'all' : 'Shared'))}
-            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+            className={`text-left rounded-xl sm:rounded-2xl ios-glass-card p-2 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
               filterSpender === 'Shared' ? 'ring-2 ring-indigo-500/70' : ''
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                <SpenderIcon spender="Shared" size={20} />
-                <span>Shared</span>
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 min-w-0">
+                <SpenderIcon spender="Shared" size={14} className="sm:w-5 sm:h-5 shrink-0" />
+                <span className="truncate">Shared</span>
               </span>
-              <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-indigo-800">
+              <span className="rounded-full bg-indigo-100 px-1 sm:px-1.5 py-0.5 text-[8px] sm:text-[10px] font-bold text-indigo-800 shrink-0">
                 {spenderSummary.total > 0 ? Math.round((spenderSummary.shared / spenderSummary.total) * 100) : 0}%
               </span>
             </div>
-            <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-black text-slate-900 leading-tight">
+            <p className="mt-1 sm:mt-2 text-sm sm:text-2xl font-black text-slate-900 leading-tight truncate">
               {formatAmount(spenderSummary.shared)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Joint family</p>
+            <p className="hidden sm:block mt-0.5 text-xs text-slate-400">Joint family</p>
           </button>
 
           {/* Card 3: Masum's Share */}
           <button
             type="button"
             onClick={() => setFilterSpender((p) => (p === 'Masum' ? 'all' : 'Masum'))}
-            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+            className={`text-left rounded-xl sm:rounded-2xl ios-glass-card p-2 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
               filterSpender === 'Masum' ? 'ring-2 ring-teal-500/70' : ''
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                <SpenderIcon spender="Masum" size={20} />
-                <span>Masum</span>
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 min-w-0">
+                <SpenderIcon spender="Masum" size={14} className="sm:w-5 sm:h-5 shrink-0" />
+                <span className="truncate">Masum</span>
               </span>
-              <span className="rounded-full bg-teal-100 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-teal-800">
+              <span className="rounded-full bg-teal-100 px-1 sm:px-1.5 py-0.5 text-[8px] sm:text-[10px] font-bold text-teal-800 shrink-0">
                 {spenderSummary.total > 0 ? Math.round((spenderSummary.masum / spenderSummary.total) * 100) : 0}%
               </span>
             </div>
-            <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-black text-slate-900 leading-tight">
+            <p className="mt-1 sm:mt-2 text-sm sm:text-2xl font-black text-slate-900 leading-tight truncate">
               {formatAmount(spenderSummary.masum)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Masum paid</p>
+            <p className="hidden sm:block mt-0.5 text-xs text-slate-400">Masum paid</p>
           </button>
 
           {/* Card 4: Toyeeba's Share */}
           <button
             type="button"
             onClick={() => setFilterSpender((p) => (p === 'Toyeeba' ? 'all' : 'Toyeeba'))}
-            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+            className={`text-left rounded-xl sm:rounded-2xl ios-glass-card p-2 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
               filterSpender === 'Toyeeba' ? 'ring-2 ring-pink-500/70' : ''
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                <SpenderIcon spender="Toyeeba" size={20} />
-                <span>Toyeeba</span>
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 min-w-0">
+                <SpenderIcon spender="Toyeeba" size={14} className="sm:w-5 sm:h-5 shrink-0" />
+                <span className="truncate">Toyeeba</span>
               </span>
-              <span className="rounded-full bg-pink-100 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-pink-800">
+              <span className="rounded-full bg-pink-100 px-1 sm:px-1.5 py-0.5 text-[8px] sm:text-[10px] font-bold text-pink-800 shrink-0">
                 {spenderSummary.total > 0 ? Math.round((spenderSummary.toyeeba / spenderSummary.total) * 100) : 0}%
               </span>
             </div>
-            <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-black text-slate-900 leading-tight">
+            <p className="mt-1 sm:mt-2 text-sm sm:text-2xl font-black text-slate-900 leading-tight truncate">
               {formatAmount(spenderSummary.toyeeba)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-slate-400">Toyeeba paid</p>
+            <p className="hidden sm:block mt-0.5 text-xs text-slate-400">Toyeeba paid</p>
           </button>
 
           {/* Card 5: Nida's Share */}
           <button
             type="button"
             onClick={() => setFilterSpender((p) => (p === 'Nida' ? 'all' : 'Nida'))}
-            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+            className={`text-left rounded-xl sm:rounded-2xl ios-glass-card p-2 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
               filterSpender === 'Nida' ? 'ring-2 ring-purple-500/70' : ''
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                <SpenderIcon spender="Nida" size={20} />
-                <span>Nida</span>
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 min-w-0">
+                <SpenderIcon spender="Nida" size={14} className="sm:w-5 sm:h-5 shrink-0" />
+                <span className="truncate">Nida</span>
               </span>
-              <span className="rounded-full bg-purple-100 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-purple-800">
+              <span className="rounded-full bg-purple-100 px-1 sm:px-1.5 py-0.5 text-[8px] sm:text-[10px] font-bold text-purple-800 shrink-0">
                 {spenderSummary.total > 0 ? Math.round((spenderSummary.nida / spenderSummary.total) * 100) : 0}%
               </span>
             </div>
-            <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-black text-slate-900 leading-tight">
+            <p className="mt-1 sm:mt-2 text-sm sm:text-2xl font-black text-slate-900 leading-tight truncate">
               {formatAmount(spenderSummary.nida)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-purple-600 font-medium">Child&apos;s expenses</p>
+            <p className="hidden sm:block mt-0.5 text-xs text-purple-600 font-medium">Child&apos;s expenses</p>
           </button>
 
           {/* Card 6: Parents' Share */}
           <button
             type="button"
             onClick={() => setFilterSpender((p) => (p === 'Parents' ? 'all' : 'Parents'))}
-            className={`text-left rounded-2xl ios-glass-card p-3.5 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
+            className={`text-left rounded-xl sm:rounded-2xl ios-glass-card p-2 sm:p-5 transition hover:brightness-[1.02] active:scale-[0.98] ${
               filterSpender === 'Parents' ? 'ring-2 ring-amber-500/70' : ''
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                <SpenderIcon spender="Parents" size={20} />
-                <span>Parents</span>
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 min-w-0">
+                <SpenderIcon spender="Parents" size={14} className="sm:w-5 sm:h-5 shrink-0" />
+                <span className="truncate">Parents</span>
               </span>
-              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-amber-800">
+              <span className="rounded-full bg-amber-100 px-1 sm:px-1.5 py-0.5 text-[8px] sm:text-[10px] font-bold text-amber-800 shrink-0">
                 {spenderSummary.total > 0 ? Math.round((spenderSummary.parents / spenderSummary.total) * 100) : 0}%
               </span>
             </div>
-            <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-black text-slate-900 leading-tight">
+            <p className="mt-1 sm:mt-2 text-sm sm:text-2xl font-black text-slate-900 leading-tight truncate">
               {formatAmount(spenderSummary.parents)}
             </p>
-            <p className="mt-0.5 text-[10px] sm:text-xs text-amber-700 font-medium">Parents&apos; expenses</p>
+            <p className="hidden sm:block mt-0.5 text-xs text-amber-700 font-medium">Parents&apos; expenses</p>
           </button>
         </div>
 
         {/* Compact Cross-Module Cashflow & Loans Overview Strip */}
         {(monthIncomeTotal > 0 || loanNetDue.payable > 0 || loanNetDue.receivable > 0) && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl ios-glass-card px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl sm:rounded-2xl ios-glass-card px-3 py-1.5 sm:px-4 sm:py-2.5 text-[11px] sm:text-xs">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               {monthIncomeTotal > 0 && (
                 <>
@@ -1210,19 +1210,19 @@ export default function CostTrackerDashboard() {
 
         {/* Expenses List View (Shown on Desktop always, on Mobile when on 'expenses' tab) */}
         {(mobileTab === 'expenses' || typeof window === 'undefined') && (
-          <div className="space-y-3">
+          <div className="space-y-2 sm:space-y-3">
             {/* Search, Filter Pills & View Mode Toggle */}
-            <div className="rounded-2xl sm:rounded-3xl ios-glass-card p-3 sm:p-4 space-y-3">
+            <div className="rounded-2xl sm:rounded-3xl ios-glass-card p-2 sm:p-4 space-y-1.5 sm:space-y-3">
               {/* Top Search & Toggle Row */}
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search expenses by title or note..."
-                    className="w-full rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white transition"
+                    placeholder="Search expenses..."
+                    className="w-full rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50 py-1.5 sm:py-2.5 pl-8 sm:pl-9 pr-3 text-xs sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white transition"
                   />
                 </div>
 
@@ -1256,11 +1256,11 @@ export default function CostTrackerDashboard() {
               </div>
 
               {/* Horizontal Scrollable Category Filter Chips */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 sm:py-1">
                 <button
                   type="button"
                   onClick={() => setFilterCategory('all')}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
+                  className={`rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition active:scale-95 ${
                     filterCategory === 'all'
                       ? 'bg-teal-600 text-white shadow-xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -1278,7 +1278,7 @@ export default function CostTrackerDashboard() {
                       key={c.id}
                       type="button"
                       onClick={() => setFilterCategory(c.id)}
-                      className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition active:scale-95 ${
+                      className={`flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition active:scale-95 ${
                         isSelected
                           ? 'bg-teal-600 text-white shadow-xs'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -1296,7 +1296,7 @@ export default function CostTrackerDashboard() {
               </div>
 
               {/* Spender Segmented Filter */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100">
+              <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
                   Spender:
                 </span>
