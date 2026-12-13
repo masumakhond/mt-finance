@@ -344,30 +344,9 @@ export function IncomeModal({
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-8 sm:pl-9 pr-3 sm:pr-4 text-lg font-extrabold text-emerald-700 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+                  className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-8 sm:pl-9 pr-3 sm:pr-4 text-lg font-extrabold text-emerald-700 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
                 />
               </div>
-              {quickAmounts.length > 0 && (
-                <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Usual:
-                  </span>
-                  {quickAmounts.map((val) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setAmount(String(val))}
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition active:scale-95 ${
-                        Number(amount) === val
-                          ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'border border-slate-200 bg-white/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
-                      }`}
-                    >
-                      ৳{val.toLocaleString('en-IN')}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="min-w-0">
@@ -379,9 +358,31 @@ export function IncomeModal({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-3 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+                className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-2.5 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
               />
             </div>
+
+            {quickAmounts.length > 0 && (
+              <div className="col-span-2 -mt-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Usual:
+                </span>
+                {quickAmounts.map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setAmount(String(val))}
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition active:scale-95 ${
+                      Number(amount) === val
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'border border-slate-200 bg-white/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
+                    }`}
+                  >
+                    ৳{val.toLocaleString('en-IN')}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Earner & Payment Method Grid */}

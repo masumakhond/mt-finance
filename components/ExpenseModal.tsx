@@ -61,9 +61,11 @@ export function ExpenseModal({
   const titleInputRef = useRef<HTMLInputElement>(null);
   const amountInputRef = useRef<HTMLInputElement>(null);
   const quickInputRef = useRef<HTMLInputElement>(null);
+  const noteInputRef = useRef<HTMLInputElement>(null);
 
-  // Smart Quick-Add & keyword category suggestion states
+  // Smart Quick-Add, collapsible Note & keyword category suggestion states
   const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [showNote, setShowNote] = useState(false);
   const [quickInput, setQuickInput] = useState('');
   const [dismissedSuggestionKey, setDismissedSuggestionKey] = useState('');
   const [batchSavedMessage, setBatchSavedMessage] = useState<string | null>(null);
@@ -80,6 +82,7 @@ export function ExpenseModal({
       setShowTitleSuggestions(false);
       setActiveSuggestionIdx(-1);
       setShowQuickAdd(false);
+      setShowNote(false);
       setQuickInput('');
       setDismissedSuggestionKey('');
       setBatchSavedMessage(null);
@@ -109,6 +112,7 @@ export function ExpenseModal({
     setShowTitleSuggestions(false);
     setActiveSuggestionIdx(-1);
     setShowQuickAdd(false);
+    setShowNote(Boolean(initialData?.note));
     setQuickInput('');
     setDismissedSuggestionKey('');
     setBatchSavedMessage(null);
@@ -139,12 +143,29 @@ export function ExpenseModal({
 
   const topQuickTitles = useMemo(() => titleSuggestions.slice(0, 8), [titleSuggestions]);
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
-  const quickAmounts = useMemo(() => {
+  const overallQuickAmounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const s of titleSuggestions) {
+      s.amounts.forEach((val, idx) => {
+        counts.set(val, (counts.get(val) || 0) + Math.max(1, s.count - idx));
+      });
+    }
+    const ranked = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([val]) => val)
+      .slice(0, 5);
+    return ranked.length > 0 ? ranked : [20, 30, 50, 100, 500];
+  }, [titleSuggestions]);
+
+  const matchedTitleQuickAmounts = useMemo(() => {
     const clean = title.trim().replace(/\s+/g, ' ').toLowerCase();
     if (!clean) return [];
     const match = titleSuggestions.find((s) => s.title.toLowerCase() === clean);
     return match?.amounts || [];
   }, [title, titleSuggestions]);
+
+  const quickAmounts =
+    matchedTitleQuickAmounts.length > 0 ? matchedTitleQuickAmounts : overallQuickAmounts;
 
   const parsedQuick = useMemo(
     () => parseSmartExpenseInput(quickInput, categories, titleSuggestions),
@@ -286,6 +307,7 @@ export function ExpenseModal({
     setAmount('');
     setCategory('');
     setNote('');
+    setShowNote(false);
     setQuickInput('');
     setIsCreatingCustom(false);
     setCustomCategoryName('');
@@ -661,27 +683,6 @@ export function ExpenseModal({
                   className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 py-2 sm:py-2.5 pl-8 sm:pl-9 pr-3 sm:pr-4 text-base sm:text-lg font-extrabold text-slate-900 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
                 />
               </div>
-              {quickAmounts.length > 0 && (
-                <div className="mt-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Usual:
-                  </span>
-                  {quickAmounts.map((val) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setAmount(String(val))}
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition active:scale-95 ${
-                        Number(amount) === val
-                          ? 'bg-teal-600 text-white shadow-xs'
-                          : 'border border-slate-200 bg-white/80 text-slate-700 hover:border-teal-300 hover:bg-teal-50'
-                      }`}
-                    >
-                      ৳{val.toLocaleString('en-IN')}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="min-w-0">
@@ -696,6 +697,28 @@ export function ExpenseModal({
                 className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-2 sm:py-2.5 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
               />
             </div>
+
+            {quickAmounts.length > 0 && (
+              <div className="col-span-2 -mt-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {matchedTitleQuickAmounts.length > 0 ? 'Usual:' : 'Quick:'}
+                </span>
+                {quickAmounts.map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setAmount(String(val))}
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition active:scale-95 ${
+                      Number(amount) === val
+                        ? 'bg-teal-600 text-white shadow-xs'
+                        : 'border border-slate-200 bg-white/80 text-slate-700 hover:border-teal-300 hover:bg-teal-50'
+                    }`}
+                  >
+                    ৳{val.toLocaleString('en-IN')}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Smart Keyword Category Suggestion Banner */}
@@ -863,11 +886,33 @@ export function ExpenseModal({
             </div>
           )}
 
-          {/* Spender Selector (Payment Method removed for faster mobile entry) */}
+          {/* Spender Selector + Compact Collapsible Note Toggle */}
           <div>
-            <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-              Spent By *
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600">
+                Spent By *
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNote((prev) => {
+                    const next = !prev;
+                    if (next) {
+                      window.setTimeout(() => noteInputRef.current?.focus(), 0);
+                    }
+                    return next;
+                  });
+                }}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold transition active:scale-95 ${
+                  showNote || note.trim()
+                    ? 'bg-teal-100 text-teal-800'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                <Plus size={10} />
+                <span>{showNote ? 'Hide Note' : note.trim() ? 'Note Added' : 'Add Note'}</span>
+              </button>
+            </div>
             <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {(['Shared', 'Masum', 'Toyeeba', 'Nida', 'Parents'] as SpenderType[]).map((person) => (
                 <button
@@ -887,19 +932,19 @@ export function ExpenseModal({
             </div>
           </div>
 
-          {/* Notes */}
-          <div>
-            <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 mb-0.5">
-              Note (Optional)
-            </label>
-            <input
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Optional note..."
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 sm:py-2.5 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
-            />
-          </div>
+          {/* Collapsible Notes Field (expands only on tap or when editing a note) */}
+          {showNote && (
+            <div className="animate-in fade-in duration-150">
+              <input
+                ref={noteInputRef}
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Write optional note..."
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 sm:py-2.5 text-[15px] sm:text-sm text-slate-800 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 transition"
+              />
+            </div>
+          )}
 
           {/* Action Buttons: clean 2-row grid on mobile, inline row on desktop */}
           <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 sm:gap-2.5 pt-2 border-t border-slate-100">
