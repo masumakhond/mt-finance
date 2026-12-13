@@ -59,10 +59,12 @@ export function ExpenseModal({
   // Title autocomplete states
   const [showTitleSuggestions, setShowTitleSuggestions] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
+  const titleInputRef = useRef<HTMLInputElement>(null);
   const amountInputRef = useRef<HTMLInputElement>(null);
   const quickInputRef = useRef<HTMLInputElement>(null);
 
   // Smart Quick-Add & keyword category suggestion states
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [quickInput, setQuickInput] = useState('');
   const [dismissedSuggestionKey, setDismissedSuggestionKey] = useState('');
   const [batchSavedMessage, setBatchSavedMessage] = useState<string | null>(null);
@@ -78,6 +80,7 @@ export function ExpenseModal({
       setCustomCategoryName('');
       setShowTitleSuggestions(false);
       setActiveSuggestionIdx(-1);
+      setShowQuickAdd(false);
       setQuickInput('');
       setDismissedSuggestionKey('');
       setBatchSavedMessage(null);
@@ -106,6 +109,7 @@ export function ExpenseModal({
     setCustomCategoryName('');
     setShowTitleSuggestions(false);
     setActiveSuggestionIdx(-1);
+    setShowQuickAdd(false);
     setQuickInput('');
     setDismissedSuggestionKey('');
     setBatchSavedMessage(null);
@@ -289,7 +293,13 @@ export function ExpenseModal({
     setDismissedSuggestionKey('');
     setBatchSavedMessage(`✓ "${payload.title}" সেভ হয়েছে — পরেরটি লিখুন`);
     window.setTimeout(() => setBatchSavedMessage(null), 2500);
-    window.setTimeout(() => quickInputRef.current?.focus(), 0);
+    window.setTimeout(() => {
+      if (showQuickAdd) {
+        quickInputRef.current?.focus();
+      } else {
+        titleInputRef.current?.focus();
+      }
+    }, 0);
   };
 
   const handleSaveCustomCategory = () => {
@@ -304,14 +314,40 @@ export function ExpenseModal({
         {/* Mobile Pull Handle */}
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 sm:hidden" />
 
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 className="text-base sm:text-lg font-bold text-slate-800">
-            {initialData ? 'Edit Expense Entry' : 'Add New Expense'}
-          </h3>
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className="text-base sm:text-lg font-bold text-slate-800 truncate">
+              {initialData ? 'Edit Expense Entry' : 'Add New Expense'}
+            </h3>
+            {!initialData && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowQuickAdd((prev) => {
+                    const next = !prev;
+                    if (next) {
+                      window.setTimeout(() => quickInputRef.current?.focus(), 0);
+                    } else {
+                      window.setTimeout(() => titleInputRef.current?.focus(), 0);
+                    }
+                    return next;
+                  });
+                }}
+                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition active:scale-95 ${
+                  showQuickAdd
+                    ? 'bg-teal-600 text-white shadow-xs'
+                    : 'border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100'
+                }`}
+              >
+                <Wand2 size={11} />
+                <span>Smart</span>
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-slate-400 hover:bg-slate-100 transition active:scale-90"
+            className="rounded-full p-2 text-slate-400 hover:bg-slate-100 transition active:scale-90 shrink-0"
           >
             <X size={20} />
           </button>
@@ -324,9 +360,9 @@ export function ExpenseModal({
             </div>
           )}
 
-          {/* Smart Quick-Add 1-Line Parser (Add mode only) */}
-          {!initialData && (
-            <div className="rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/80 via-cyan-50/60 to-white/80 p-3 space-y-2">
+          {/* Smart Quick-Add 1-Line Parser (shown only when user clicks Smart toggle) */}
+          {!initialData && showQuickAdd && (
+            <div className="rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/80 via-cyan-50/60 to-white/80 p-3 space-y-2 animate-in fade-in duration-150">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-800">
                   <Wand2 size={13} className="text-teal-600" />
@@ -341,7 +377,6 @@ export function ExpenseModal({
                 <input
                   ref={quickInputRef}
                   type="text"
-                  autoFocus={!initialData}
                   value={quickInput}
                   onChange={(e) => setQuickInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -432,9 +467,10 @@ export function ExpenseModal({
               </div>
 
               <input
+                ref={titleInputRef}
                 type="text"
                 required
-                autoFocus={Boolean(initialData)}
+                autoFocus
                 autoComplete="off"
                 value={title}
                 onChange={(e) => {
@@ -883,12 +919,12 @@ export function ExpenseModal({
             />
           </div>
 
-          {/* Action Buttons: Cancel has compact width, Save & Add Next + Add Expense */}
-          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          {/* Action Buttons: clean 2-row grid on mobile, inline row on desktop */}
+          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
             <button
               type="button"
               onClick={onClose}
-              className="flex-shrink-0 rounded-2xl border border-slate-200 bg-slate-50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition active:scale-95"
+              className="sm:order-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition active:scale-95 whitespace-nowrap"
             >
               Cancel
             </button>
@@ -896,7 +932,7 @@ export function ExpenseModal({
               <button
                 type="button"
                 onClick={handleSaveAndAddNext}
-                className="flex items-center justify-center gap-1.5 rounded-2xl border border-teal-200 bg-teal-50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-teal-800 hover:bg-teal-100 transition active:scale-95"
+                className="sm:order-2 flex items-center justify-center gap-1.5 rounded-2xl border border-teal-200 bg-teal-50 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-teal-800 hover:bg-teal-100 transition active:scale-95 whitespace-nowrap"
               >
                 <Plus size={16} />
                 <span>Save &amp; Next</span>
@@ -904,7 +940,9 @@ export function ExpenseModal({
             )}
             <button
               type="submit"
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-5 sm:px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-teal-600/25 hover:bg-teal-700 transition active:scale-95"
+              className={`${
+                !initialData ? 'col-span-2 sm:col-span-1' : ''
+              } sm:order-3 flex items-center justify-center gap-2 rounded-2xl bg-teal-600 px-5 sm:px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-teal-600/25 hover:bg-teal-700 transition active:scale-95 whitespace-nowrap`}
             >
               <Check size={18} />
               <span>{initialData ? 'Save Changes' : 'Add Expense'}</span>
