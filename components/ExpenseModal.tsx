@@ -3,13 +3,18 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Check, Plus, Sparkles, History, Wand2 } from 'lucide-react';
 import { ExpenseEntry, ExpenseCategory, SpenderType, PaymentMethodType } from '@/lib/types';
-import { ExpenseTitleSuggestion } from '@/lib/utils';
+import {
+  ExpenseTitleSuggestion,
+  isCategoryColorUsed,
+  pickUniqueCategoryColor,
+} from '@/lib/utils';
 import {
   parseSmartExpenseInput,
   suggestCategoryForTitle,
   SmartCategorySuggestion,
 } from '@/lib/smartExpense';
 import { SpenderIcon } from '@/components/SpenderIcon';
+import { CategoryColorPicker } from '@/components/CategoryColorPicker';
 
 interface ExpenseModalProps {
   isOpen: boolean;
@@ -21,21 +26,6 @@ interface ExpenseModalProps {
   onAddCategory?: (category: ExpenseCategory) => void;
   titleSuggestions?: ExpenseTitleSuggestion[];
 }
-
-const COLOR_OPTIONS = [
-  '#10b981', // emerald
-  '#06b6d4', // cyan
-  '#3b82f6', // blue
-  '#6366f1', // indigo
-  '#8b5cf6', // violet
-  '#ec4899', // pink
-  '#f43f5e', // rose
-  '#f97316', // orange
-  '#f59e0b', // amber
-  '#84cc16', // lime
-  '#14b8a6', // teal
-  '#64748b', // slate
-];
 
 export function ExpenseModal({
   isOpen,
@@ -73,12 +63,14 @@ export function ExpenseModal({
   // Inline custom category creation states
   const [isCreatingCustom, setIsCreatingCustom] = useState(false);
   const [customCategoryName, setCustomCategoryName] = useState('');
-  const [customCategoryColor, setCustomCategoryColor] = useState(COLOR_OPTIONS[0]);
+  const [useCustomCategoryColor, setUseCustomCategoryColor] = useState(false);
+  const [customCategoryColor, setCustomCategoryColor] = useState('#10b981');
 
   useEffect(() => {
     if (!isOpen) {
       setIsCreatingCustom(false);
       setCustomCategoryName('');
+      setUseCustomCategoryColor(false);
       setShowTitleSuggestions(false);
       setActiveSuggestionIdx(-1);
       setShowQuickAdd(false);
@@ -109,6 +101,7 @@ export function ExpenseModal({
     }
     setIsCreatingCustom(false);
     setCustomCategoryName('');
+    setUseCustomCategoryColor(false);
     setShowTitleSuggestions(false);
     setActiveSuggestionIdx(-1);
     setShowQuickAdd(false);
@@ -202,12 +195,13 @@ export function ExpenseModal({
       return;
     }
 
+    const finalColor = pickUniqueCategoryColor(categories, color);
     const id = `custom-${trimmed.toLowerCase().replace(/[^a-z0-9]/g, '') || 'cat'}-${Date.now().toString(36)}`;
     const newCat: ExpenseCategory = {
       id,
       label: trimmed,
       englishLabel: englishLabel || trimmed,
-      color,
+      color: finalColor,
       icon,
       isCustom: true,
     };
@@ -218,6 +212,7 @@ export function ExpenseModal({
     setCategory(id);
     setIsCreatingCustom(false);
     setCustomCategoryName('');
+    setUseCustomCategoryColor(false);
   };
 
   const handleApplyQuickAdd = () => {
@@ -323,10 +318,16 @@ export function ExpenseModal({
     }, 0);
   };
 
+  const isCustomColorDuplicate =
+    useCustomCategoryColor && isCategoryColorUsed(customCategoryColor, categories);
+
   const handleSaveCustomCategory = () => {
     const trimmed = customCategoryName.trim().replace(/\s+/g, ' ');
-    if (!trimmed) return;
-    createAndSelectCategory(trimmed, trimmed, customCategoryColor, 'Tag');
+    if (!trimmed || isCustomColorDuplicate) return;
+    const chosenColor = useCustomCategoryColor
+      ? customCategoryColor
+      : pickUniqueCategoryColor(categories);
+    createAndSelectCategory(trimmed, trimmed, chosenColor, 'Tag');
   };
 
   return (
@@ -779,6 +780,7 @@ export function ExpenseModal({
                       onClick={() => {
                         setCustomCategoryName(liveCategorySuggestion.suggestedLabel);
                         setCustomCategoryColor(liveCategorySuggestion.suggestedColor);
+                        setUseCustomCategoryColor(false);
                         setIsCreatingCustom(true);
                       }}
                       className="rounded-xl border border-amber-300 bg-white/80 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-white transition"
@@ -840,27 +842,13 @@ export function ExpenseModal({
                 className="w-full rounded-xl border border-teal-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100 transition"
               />
 
-              <div>
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-teal-900/70 mb-1.5">
-                  Select Color Accent
-                </span>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {COLOR_OPTIONS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setCustomCategoryColor(c)}
-                      className={`h-6 w-6 rounded-full transition-transform active:scale-90 ${
-                        customCategoryColor === c
-                          ? 'ring-2 ring-teal-600 ring-offset-2 scale-110'
-                          : 'hover:scale-105 opacity-80 hover:opacity-100'
-                      }`}
-                      style={{ backgroundColor: c }}
-                      title={c}
-                    />
-                  ))}
-                </div>
-              </div>
+              <CategoryColorPicker
+                categories={categories}
+                isCustom={useCustomCategoryColor}
+                onToggleCustom={setUseCustomCategoryColor}
+                color={customCategoryColor}
+                onChangeColor={setCustomCategoryColor}
+              />
 
               <div className="flex items-center justify-end gap-2 pt-1 border-t border-teal-200/60">
                 <button
@@ -868,6 +856,7 @@ export function ExpenseModal({
                   onClick={() => {
                     setIsCreatingCustom(false);
                     setCustomCategoryName('');
+                    setUseCustomCategoryColor(false);
                   }}
                   className="rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/60 transition"
                 >
@@ -876,7 +865,7 @@ export function ExpenseModal({
                 <button
                   type="button"
                   onClick={handleSaveCustomCategory}
-                  disabled={!customCategoryName.trim()}
+                  disabled={!customCategoryName.trim() || isCustomColorDuplicate}
                   className="flex items-center gap-1 rounded-xl bg-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-teal-700 transition active:scale-95 disabled:opacity-50"
                 >
                   <Plus size={13} />

@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { X, Plus, Trash2, Palette, Edit2, GitMerge, Check } from 'lucide-react';
 import { ExpenseCategory } from '@/lib/types';
+import { isCategoryColorUsed, pickUniqueCategoryColor } from '@/lib/utils';
+import { CategoryColorPicker } from '@/components/CategoryColorPicker';
 
 interface CategoryManagerModalProps {
   isOpen: boolean;
@@ -15,21 +17,6 @@ interface CategoryManagerModalProps {
   onDeleteCategory: (categoryId: string) => void;
 }
 
-const COLOR_OPTIONS = [
-  '#10b981', // emerald
-  '#06b6d4', // cyan
-  '#3b82f6', // blue
-  '#6366f1', // indigo
-  '#8b5cf6', // violet
-  '#ec4899', // pink
-  '#f43f5e', // rose
-  '#f97316', // orange
-  '#f59e0b', // amber
-  '#84cc16', // lime
-  '#14b8a6', // teal
-  '#64748b', // slate
-];
-
 export function CategoryManagerModal({
   isOpen,
   onClose,
@@ -41,7 +28,8 @@ export function CategoryManagerModal({
   onDeleteCategory,
 }: CategoryManagerModalProps) {
   const [label, setLabel] = useState('');
-  const [color, setColor] = useState(COLOR_OPTIONS[0]);
+  const [useCustomColor, setUseCustomColor] = useState(false);
+  const [customColor, setCustomColor] = useState('#10b981');
   const [duplicateWarning, setDuplicateWarning] = useState('');
 
   // Inline rename & merge states
@@ -50,7 +38,12 @@ export function CategoryManagerModal({
   const [mergingId, setMergingId] = useState<string | null>(null);
   const [mergeTargetId, setMergeTargetId] = useState('');
 
+  const autoUniqueColor = useMemo(() => pickUniqueCategoryColor(categories), [categories]);
+
   if (!isOpen) return null;
+
+  const effectiveColor = useCustomColor ? customColor : autoUniqueColor;
+  const isColorDuplicate = useCustomColor && isCategoryColorUsed(customColor, categories);
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,20 +60,25 @@ export function CategoryManagerModal({
       return;
     }
 
+    if (isColorDuplicate) {
+      return;
+    }
+
     setDuplicateWarning('');
-    const id = `custom-${trimmed.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString(36)}`;
+    const finalColor = pickUniqueCategoryColor(categories, effectiveColor);
+    const id = `custom-${trimmed.toLowerCase().replace(/[^a-z0-9]/g, '') || 'cat'}-${Date.now().toString(36)}`;
     const newCat: ExpenseCategory = {
       id,
       label: trimmed,
       englishLabel: trimmed,
-      color,
+      color: finalColor,
       icon: 'Tag',
       isCustom: true,
     };
 
     onAddCategory(newCat);
     setLabel('');
-    setColor(COLOR_OPTIONS[0]);
+    setUseCustomColor(false);
   };
 
   const handleConfirmRename = (catId: string) => {
@@ -140,28 +138,18 @@ export function CategoryManagerModal({
             )}
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Choose Color
-            </label>
-            <div className="flex flex-wrap gap-2.5">
-              {COLOR_OPTIONS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setColor(c)}
-                  className={`h-8 w-8 sm:h-7 sm:w-7 rounded-full transition-all active:scale-90 ${
-                    color === c ? 'scale-115 ring-3 ring-slate-900 ring-offset-2' : 'hover:scale-105'
-                  }`}
-                  style={{ backgroundColor: c }}
-                />
-              ))}
-            </div>
-          </div>
+          <CategoryColorPicker
+            categories={categories}
+            isCustom={useCustomColor}
+            onToggleCustom={setUseCustomColor}
+            color={customColor}
+            onChangeColor={setCustomColor}
+          />
 
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-teal-600 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-teal-600/30 hover:bg-teal-700 transition active:scale-95"
+            disabled={isColorDuplicate}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-teal-600 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-teal-600/30 hover:bg-teal-700 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus size={18} /> Add Category
           </button>

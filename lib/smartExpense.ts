@@ -1,5 +1,5 @@
 import { ExpenseCategory, PaymentMethodType, SpenderType } from './types';
-import { ExpenseTitleSuggestion } from './utils';
+import { ExpenseTitleSuggestion, pickUniqueCategoryColor } from './utils';
 
 export type SmartCategorySuggestion =
   | {
@@ -268,15 +268,6 @@ const SPENDER_KEYWORDS: { pattern: RegExp; spender: SpenderType }[] = [
   { pattern: /(?:^|\s)(?:শেয়ার্ড|শেয়ার|shared|সংসার|ফ্যামিলি|family)(?=\s|$)/i, spender: 'Shared' },
 ];
 
-const SUGGESTION_COLOR_PALETTE = [
-  '#14b8a6',
-  '#06b6d4',
-  '#8b5cf6',
-  '#f59e0b',
-  '#ec4899',
-  '#10b981',
-];
-
 function findMatchingCategoryByHints(
   categories: ExpenseCategory[],
   hints: string[]
@@ -390,7 +381,7 @@ export function suggestCategoryForTitle(
       kind: 'new',
       suggestedLabel: bestRule.fallbackNew.label,
       suggestedEnglishLabel: bestRule.fallbackNew.englishLabel,
-      suggestedColor: bestRule.fallbackNew.color,
+      suggestedColor: pickUniqueCategoryColor(categories, bestRule.fallbackNew.color),
       suggestedIcon: bestRule.fallbackNew.icon,
       reason: `${bestRule.displayReason} — এখনো এই ক্যাটাগরি নেই`,
     };
@@ -398,12 +389,11 @@ export function suggestCategoryForTitle(
 
   // 4. Unrecognized item: propose creating a clean custom category named after the title
   const words = cleanTitle.split(' ').slice(0, 2).join(' ');
-  const colorIdx = cleanTitle.length % SUGGESTION_COLOR_PALETTE.length;
   return {
     kind: 'new',
     suggestedLabel: words,
     suggestedEnglishLabel: words,
-    suggestedColor: SUGGESTION_COLOR_PALETTE[colorIdx],
+    suggestedColor: pickUniqueCategoryColor(categories),
     suggestedIcon: 'Tag',
     reason: 'আগের কোনো ক্যাটাগরিতে পাওয়া যায়নি',
   };

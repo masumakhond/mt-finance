@@ -382,3 +382,98 @@ export function formatDateLabel(dateStr: string): string {
   }
 }
 
+export const CATEGORY_COLOR_PALETTE = [
+  '#10b981', // emerald
+  '#06b6d4', // cyan
+  '#3b82f6', // blue
+  '#6366f1', // indigo
+  '#8b5cf6', // violet
+  '#ec4899', // pink
+  '#f43f5e', // rose
+  '#f97316', // orange
+  '#f59e0b', // amber
+  '#84cc16', // lime
+  '#14b8a6', // teal
+  '#0ea5e9', // sky
+  '#d946ef', // fuchsia
+  '#a855f7', // purple
+  '#e11d48', // crimson
+  '#ea580c', // deep orange
+  '#65a30d', // olive lime
+  '#059669', // dark emerald
+  '#0284c7', // ocean blue
+  '#4f46e5', // deep indigo
+  '#7c3aed', // royal violet
+  '#db2777', // magenta
+  '#b45309', // ochre amber
+  '#475569', // slate
+];
+
+function hslToHex(h: number, s: number, l: number): string {
+  const sNorm = s / 100;
+  const lNorm = l / 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = sNorm * Math.min(lNorm, 1 - lNorm);
+  const f = (n: number) =>
+    lNorm - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const toHex = (x: number) =>
+    Math.round(x * 255)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`.toLowerCase();
+}
+
+export function isCategoryColorUsed(
+  color: string,
+  categories: Pick<ExpenseCategory, 'color'>[]
+): boolean {
+  const target = color.trim().toLowerCase();
+  if (!target) return false;
+  return categories.some((c) => (c.color || '').trim().toLowerCase() === target);
+}
+
+/**
+ * Picks a unique color for a new category that is not used by any existing category.
+ * Uses preferredColor if unused, then curated palette, then golden-angle HSL hues.
+ */
+export function pickUniqueCategoryColor(
+  categories: Pick<ExpenseCategory, 'color'>[],
+  preferredColor?: string
+): string {
+  const used = new Set(
+    categories
+      .map((c) => (c.color || '').trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  if (preferredColor) {
+    const pref = preferredColor.trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(pref) && !used.has(pref)) {
+      return pref;
+    }
+  }
+
+  for (const hex of CATEGORY_COLOR_PALETTE) {
+    if (!used.has(hex.toLowerCase())) {
+      return hex;
+    }
+  }
+
+  // Fallback beyond curated palette: golden-angle distribution for infinite distinct colors
+  const tiers = [
+    { s: 70, l: 46 },
+    { s: 64, l: 38 },
+    { s: 76, l: 54 },
+  ];
+  for (let i = 0; i < 360; i++) {
+    const tier = tiers[i % tiers.length];
+    const hue = (i * 137.508 + 23) % 360;
+    const hex = hslToHex(hue, tier.s, tier.l);
+    if (!used.has(hex)) {
+      return hex;
+    }
+  }
+
+  return '#14b8a6';
+}
+
